@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treino de bike com música</title>
+<meta name="claude:search" content="Ferramenta para montar aulas de bike indoor em blocos de intensidade alinhados às músicas de uma playlist. Mostra o gráfico do treino e uma tela cheia com contagem regressiva, em que a cor muda conforme a zona. Também serve como timer de spinning, cronômetro de intervalos ou player de treino com Spotify.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#ffd04a,#12303b);--ink:light-dark(#06303a,#f2fbf8);--bg:light-dark(#fff,#0a1c23);--sea:#0b5c6b;--line:light-dark(#b9d2d4,#2b4d57);--soft:light-dark(#eaf4f3,#12303b);--hot:light-dark(#b92f12,#ff9a7d);
+--z1:#8cc3bf;--z2:#0f6b78;--z3:#ffc52e;--z4:#f4692f;--z5:#a3123f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(4vw,16px)}.in{max-width:1160px;margin:auto}.sky{background:var(--sky);padding-bottom:20px}
+h1{font-size:20px;font-weight:800;margin:0}h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px;max-width:66ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px}
+.sky button{border-color:light-dark(#06303a55,#5d8a94)}button{font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.go,.sky .go{background:var(--sea);color:#fff;border-color:light-dark(#0b5c6b,#7fd0cf)}.big{font-size:20px;font-weight:800;padding:12px 28px}
+a{color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:grid;gap:3px;font-size:14px;font-weight:600}label>*{font-size:16px;font-weight:400;width:100%}
+#name{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.1;width:100%;background:none;border:0;border-bottom:2px solid light-dark(#06303a55,#5d8a94);border-radius:0;padding:4px 0}
+#sum{font-size:18px;font-weight:600;margin:10px 0 0}#msg{min-height:24px;font-weight:600;margin:10px 0 0}
+#g{display:block;width:100%;height:290px;margin:8px 0 14px}#g [data-i]{cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px 48px}@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+ol,ul{margin:0;padding:0;list-style:none}
+.b{display:grid;grid-template-columns:12px minmax(0,1.3fr) minmax(0,1.3fr) 84px;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.b.on{background:var(--soft)}
+.b i{grid-row:1/4;border-radius:4px}.b .wide{grid-column:2/-1}.b .row button{padding:6px 10px;font-size:14px}
+@media(max-width:480px){.b{grid-template-columns:12px minmax(0,1fr) 84px}.b .n{grid-column:2/-1}.b i{grid-row:1/5}}
+.add{margin-top:14px}.box{margin-bottom:30px}.box label{margin-bottom:10px}
+#songs{max-height:380px;overflow:auto;margin:10px 0}#songs li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}#songs span{flex:1;overflow-wrap:anywhere}#songs small{display:block}#songs img{width:44px;height:44px;border-radius:4px}
+#lib li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#lib span{flex:1;font-weight:600;overflow-wrap:anywhere}
+.steps{list-style:decimal;padding-left:1.2em;margin-bottom:12px}.steps li{margin-bottom:6px}code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:4px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+#run{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 16px;overflow:auto;transition:background .4s}
+#run button{background:transparent;border:2px solid currentColor;min-height:52px;padding:8px 20px}#run .top{margin:0;font-weight:600}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}
+#rz{font-size:clamp(18px,3vw,28px);font-weight:600}#rn{font-size:clamp(26px,min(6vw,8vh),64px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+#rc{font-size:min(30vw,27vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#rt{font-size:clamp(20px,3.5vw,34px);font-weight:600;min-height:1.4em}#nx{font-size:clamp(17px,2.6vw,24px);padding:6px 18px;border-radius:99px;margin-top:8px}
+#rs{display:flex;gap:12px;align-items:center;justify-content:center;min-height:48px}#rs img{width:56px;height:56px;border-radius:4px}#rg{width:100%;height:92px;flex:none}#mid{flex-shrink:0}#rm{text-align:center;font-weight:600;min-height:24px;margin:0 auto}
+.ctl{justify-content:center}
+@media(prefers-reduced-motion:reduce){#run{transition:none}}
+</style></head><body>
+<header class="band sky"><div class="in">
+<div class="row top"><h1>Treino de bike com música</h1><div class="row"><button id="undo">Desfazer</button><button id="save">Salvar</button></div></div>
+<input id="name" aria-label="Nome do treino" maxlength="60">
+<p id="sum"></p><svg id="g" role="img" aria-label="Gráfico do treino: blocos de intensidade em cima, músicas embaixo"></svg>
+<div class="row"><button id="start" class="go big">Começar treino</button><span id="how"></span></div>
+<p id="msg" role="status"></p></div></header>
+<main class="band"><div class="in main">
+<section><h2>Blocos</h2><ol id="list"></ol>
+<div class="row add"><button id="add" class="go">Adicionar bloco</button><button id="per">Um bloco por música</button><button id="fit">Terminar junto com a playlist</button></div></section>
+<aside>
+<div class="box"><h2>Músicas</h2>
+<div id="sp"></div>
+<ul id="songs"></ul>
+<details id="man"><summary>Digitar as músicas à mão</summary><label>Uma por linha, com a duração no fim<textarea id="txt" rows="7" placeholder="Nome da música - Artista 3:45"></textarea></label><button id="use">Usar esta lista</button></details></div>
+<div class="box"><h2>Meus treinos</h2><p id="ln"></p><ul id="lib"></ul>
+<details><summary>Levar o treino para outro lugar</summary><p>Copie o código e cole nesta mesma página em outro aparelho.</p><label>Código do treino<textarea id="code" rows="4"></textarea></label><div class="row"><button id="out">Gerar e copiar</button><button id="inn">Abrir código colado</button></div></details></div>
+</aside></div></main>
+<div id="run" role="dialog" aria-label="Treino em andamento" hidden>
+<div class="row top"><span id="re"></span><span id="rl"></span><button id="exit">Sair</button></div>
+<div id="mid"><div id="rz"></div><div id="rn"></div><div id="rc" role="timer"></div><div id="rt"></div><div id="nx"></div></div>
+<div id="rs"></div><svg id="rg" aria-hidden="true"></svg>
+<p id="rm" role="status"></p>
+<div class="row ctl"><button id="prev">Bloco anterior</button><button id="pp">Pausar</button><button id="next">Próximo bloco</button><button id="solo" hidden>Seguir só com o cronômetro</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),copy=x=>JSON.parse(JSON.stringify(x));
+const Z=[null,['Z1 Leve','esforço 2 a 3 de 10','#06303a'],['Z2 Moderado','esforço 4 a 5 de 10','#fff'],['Z3 Ritmado','esforço 6 de 10','#06303a'],['Z4 Forte','esforço 7 a 8 de 10','#06303a'],['Z5 Máximo','esforço 9 a 10 de 10','#fff']];
+const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const sec=t=>{t=String(t).trim();if(!/^\d+([:.]\d{1,2}){0,2}$/.test(t))return 0;const p=t.split(/[:.]/).map(Number);return p.length===1?p[0]*60:p.reduce((a,b)=>a*60+b,0)};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const demo=()=>({name:'Subidas e sprints',pl:null,
+ songs:[228,204,246,197,232,214,251,208].map((d,i)=>({n:'Música de exemplo '+(i+1),a:'',d})),
+ items:[['Aquecimento',1,228,'85 rpm'],['Ritmo de base',2,204,'90 rpm'],['Subida 1',4,246,'65 rpm, carga alta'],['Recuperação',1,90,'Solta as pernas'],['Sprint',5,30,'110 rpm'],['Recuperação',2,77,'90 rpm'],['Subida 2',3,146,'70 rpm'],['Subida 2, em pé',4,86,'60 rpm'],['Recuperação',1,124,'Beba água'],['Final forte',4,60,'95 rpm'],['Tudo que sobrou',5,30,'110 rpm'],['Base',2,251,'90 rpm'],['Volta à calma',1,208,'Sem carga']].map(([n,z,d,t])=>({n,z,d,t}))});
+/* Everything that enters the page (codes, storage) passes here. */
+const clean=x=>{const t=(v,n=120)=>String(v??'').slice(0,n),u=(v,h)=>typeof v==='string'&&v.startsWith(h)?v:'';
+ return{name:t(x?.name,60)||'Meu treino',pl:/^[A-Za-z0-9]{10,40}$/.test(x?.pl?.id)?{id:x.pl.id,name:t(x.pl.name)}:null,
+ songs:(Array.isArray(x?.songs)?x.songs:[]).slice(0,500).map(s=>({n:t(s.n,200),a:t(s.a,200),d:Math.max(1,+s.d||1),k:Number.isInteger(s.k)?s.k:null,uri:u(s.uri,'spotify:'),img:u(s.img,'https://i.scdn.co/'),url:u(s.url,'https://open.spotify.com/')})),
+ items:(Array.isArray(x?.items)?x.items:[]).slice(0,300).map(b=>({n:t(b.n,60),z:Math.min(5,Math.max(1,Math.round(+b.z)||1)),d:Math.min(36000,Math.max(5,Math.round(+b.d)||60)),t:t(b.t)}))}};
+let w=clean(demo()),sel=null,hist=[],saves=[],store=null,id=null;
+const say=t=>$('msg').textContent=t;
+const total=()=>w.items.reduce((a,b)=>a+b.d,0),music=()=>w.songs.reduce((a,b)=>a+b.d,0);
+const change=f=>{hist.push(JSON.stringify(w));if(hist.length>80)hist.shift();f();render()};
+const keep=()=>put('tb-draft',{w,id});
+
+/* ---------- Graph ---------- */
+function graph(svg,H,live,at){const X=svg.clientWidth;if(!X)return;const T=Math.max(total(),live?0:music(),1),sx=X/T,strip=live?0:44,base=H-strip-4;let x=0,o='';
+ w.items.forEach((b,i)=>{const W=b.d*sx,h=(base-(live?4:24))*(.2+.16*b.z);
+  o+=`<rect ${live?'':`data-i="${i}"`} x="${x}" y="${base-h}" width="${Math.max(1,W-1.5)}" height="${h}" rx="3" fill="${live?'currentColor':`var(--z${b.z})`}" ${live?`opacity="${x+W<=at*sx?.9:x<=at*sx?.6:.3}"`:`stroke="currentColor" stroke-width="${i===sel?3:1}"`}/>`;
+  if(!live&&W>44)o+=`<text x="${x+W/2}" y="${base-h-7}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${mm(b.d)}</text>`;x+=W});
+ if(!live){x=0;w.songs.forEach((s,i)=>{const W=s.d*sx,c=Math.floor((W-12)/7.2),n=s.n.length>c?s.n.slice(0,Math.max(0,c-1))+'…':s.n;
+  o+=`<rect x="${x}" y="${H-38}" width="${Math.max(1,W-1.5)}" height="34" rx="3" fill="currentColor" opacity=".${i%2?12:2}"><title>${esc(s.n)} ${mm(s.d)}</title></rect>`+(c>3?`<text x="${x+6}" y="${H-16}" font-size="13" fill="currentColor">${esc(n)}</text>`:'');x+=W;
+  if(i<w.songs.length-1)o+=`<line x1="${x-.75}" x2="${x-.75}" y1="20" y2="${H-38}" stroke="currentColor" stroke-dasharray="2 5" opacity=".5"/>`})}
+ else o+=`<line x1="${at*sx}" x2="${at*sx}" y1="0" y2="${H}" stroke="currentColor" stroke-width="3"/>`;
+ svg.innerHTML=o}
+
+/* ---------- Editor ---------- */
+function render(){keep();if(document.activeElement!==$('name'))$('name').value=w.name;const T=total(),M=music(),d=T-M;
+ $('sum').textContent=`Treino de ${mm(T)}`+(w.songs.length?`, playlist de ${mm(M)}. `+(Math.abs(d)<2?'Terminam juntos.':d>0?`Faltam ${mm(d)} de música.`:`Sobram ${mm(-d)} de música.`):'. Ainda sem músicas.');
+ $('undo').disabled=!hist.length;$('start').disabled=!w.items.length;$('per').disabled=$('fit').disabled=!w.songs.length;
+ $('list').innerHTML=w.items.map((b,i)=>`<li class="b${i===sel?' on':''}" data-i="${i}"><i style="background:var(--z${b.z})"></i>
+<label class="n">Bloco<input id="n${i}" data-f="n" maxlength="60" value="${esc(b.n)}"></label><label>Intensidade<select id="z${i}" data-f="z">${Z.slice(1).map((z,k)=>`<option value="${k+1}"${b.z===k+1?' selected':''}>${z[0]}</option>`).join('')}</select></label><label>Tempo<input id="d${i}" data-f="d" value="${mm(b.d)}" inputmode="text"></label>
+<label class="wide">Orientação na tela<input id="t${i}" data-f="t" maxlength="120" value="${esc(b.t)}" placeholder="Ex.: 90 rpm, 180 W"></label>
+<div class="row wide"><button data-a="snap"${w.songs.length?'':' disabled'}>Acabar com a música</button><button data-a="up"${i?'':' disabled'} aria-label="Subir bloco">Subir</button><button data-a="down"${i<w.items.length-1?'':' disabled'} aria-label="Descer bloco">Descer</button><button data-a="dup">Duplicar</button><button data-a="del">Apagar</button></div></li>`).join('');
+ $('songs').innerHTML=w.songs.map(s=>`<li>${s.img?`<img src="${esc(s.img)}" alt="">`:''}<span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}${s.a?`<small>${esc(s.a)}</small>`:''}</span>${mm(s.d)}</li>`).join('');
+ $('how').textContent=linked()?'A música começa junto, no seu Spotify.':'Sem conexão com o Spotify: aperte play na playlist na mesma hora.';
+ graph($('g'),290)}
+$('name').oninput=e=>{w.name=e.target.value;keep()};
+$('list').addEventListener('change',e=>{const f=e.target.dataset.f,i=+e.target.closest('.b').dataset.i;if(!f)return;let v=e.target.value;if(f==='z')v=+v;if(f==='d'){v=sec(v);if(v<5||v>36000){e.target.value=mm(w.items[i].d);return say('Escreva o tempo como 3:30. O mínimo é 0:05.')}}
+ /* Render after focus has settled, then put focus back. */
+ setTimeout(()=>{const a=document.activeElement?.id;change(()=>{w.items[i][f]=v});if(a&&$(a))$(a).focus()})});
+$('list').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.b').dataset.i,I=w.items;
+ if(a==='snap'){const s=I.slice(0,i).reduce((x,b)=>x+b.d,0),end=s+I[i].d;let c=0,best=null;for(const m of w.songs){c+=m.d;if(c-s>=5&&(best===null||Math.abs(c-end)<Math.abs(best-end)))best=c}
+  if(best===null)return say('Este bloco começa depois da última música.');return change(()=>{I[i].d=Math.max(5,Math.round(best-s));say('O bloco agora termina junto com a música mais próxima.')})}
+ change(()=>{if(a==='up')[I[i-1],I[i]]=[I[i],I[i-1]];if(a==='down')[I[i+1],I[i]]=[I[i],I[i+1]];if(a==='dup')I.splice(i+1,0,copy(I[i]));if(a==='del')I.splice(i,1);sel=null})});
+$('g').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i==null)return;sel=+i;render();document.querySelector('.b.on')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('add').onclick=()=>change(()=>w.items.push({n:'Bloco '+(w.items.length+1),z:2,d:180,t:''}));
+$('per').onclick=()=>change(()=>{let c=0,done=0;w.items=w.songs.map((s,i)=>{c+=s.d;const d=Math.max(5,Math.round(c)-done);done+=d;return{n:s.n.slice(0,60),z:i===0||i===w.songs.length-1?1:2,d,t:''}});say('Cada música virou um bloco. Agora escolha as intensidades. Desfazer traz os blocos de antes.')});
+$('fit').onclick=()=>{const l=w.items.at(-1);if(!l)return;const d=Math.round(l.d+music()-total());if(d<5)return say('A playlist acaba antes do último bloco. Encurte ou apague blocos primeiro.');change(()=>l.d=d)};
+$('undo').onclick=()=>{if(hist.length){w=JSON.parse(hist.pop());sel=null;render()}};
+$('use').onclick=()=>{const L=$('txt').value.split('\n').map(x=>x.trim()).filter(Boolean),r=[],bad=[];L.forEach(l=>{const m=l.match(/^(.*?)[\s,;-]*(\d+:\d{2})$/);m&&sec(m[2])?r.push({n:m[1]||'Música '+(r.length+1),a:'',d:sec(m[2])}):bad.push(l)});
+ if(bad.length||!r.length)return say(bad.length?'Falta a duração no fim desta linha: '+bad[0].slice(0,60):'A lista está vazia.');change(()=>{w.songs=clean({songs:r}).songs;w.pl=null});sp();say(r.length+' músicas na lista.')};
+$('out').onclick=async()=>{$('code').value=JSON.stringify(w);try{await navigator.clipboard.writeText($('code').value);say('Código copiado.')}catch{$('code').select();say('O código está selecionado. Copie pelo menu.')}};
+$('inn').onclick=()=>{try{const x=JSON.parse($('code').value);if(!x?.items?.length)throw 0;change(()=>{w=clean(x);id=null});sp();say('Treino aberto.')}catch{say('Esse código não é de um treino. Copie de novo, inteiro.')}};
+
+/* ---------- Saved workouts: private database on claude.ai, this browser elsewhere ---------- */
+function lib(){$('ln').textContent=saves.length?'':'Nada salvo ainda. Aperte Salvar para guardar este treino aqui.';$('ln').hidden=!!saves.length;$('lib').innerHTML=saves.map((d,i)=>`<li><span>${esc(d.w.name)}</span><button data-o="${i}">Abrir</button><button data-x="${i}">Apagar</button></li>`).join('')}
+$('save').onclick=async()=>{id=id||'t'+Date.now().toString(36);const r={w:copy(w),at:Date.now()};try{if(store)await store.doc(id).set(r);else{saves=[{id,...r},...saves.filter(s=>s.id!==id)];put('tb-lib',saves);if(!get('tb-lib'))throw 0;lib()}keep();say('Salvo em Meus treinos.')}catch{say('Não deu para salvar. Tente de novo.')}};
+$('lib').onclick=async e=>{const b=e.target,d=saves[b.dataset.o??b.dataset.x];if(!d)return;if(b.dataset.o){change(()=>{w=clean(d.w);id=d.id;sel=null});sp();return scrollTo(0,0)}
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Apagar mesmo?';return}
+ try{if(store)await store.doc(d.id).delete();else{saves=saves.filter(s=>s.id!==d.id);put('tb-lib',saves);lib()}if(id===d.id)id=null;say('Apagado.')}catch{say('Não deu para apagar. Tente de novo.')}};
+
+/* ---------- Spotify (Authorization Code with PKCE; no secret needed) ---------- */
+const can=self===top&&!self.claude?.use&&(location.protocol==='https:'||location.hostname==='127.0.0.1'),home=location.origin+location.pathname.replace(/index\.html$/,'');
+let tok=can?get('tb-tok'):null,cid=get('tb-cid')||'',lists=[];
+const linked=()=>!!(tok&&w.pl&&w.songs.some(s=>s.uri));
+const b64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+async function token(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:cid,...body})});if(!r.ok){if(r.status===400){tok=null;put('tb-tok',null);sp();render()}throw Error('login')}
+ const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+(j.expires_in-60)*1000};put('tb-tok',tok)}
+let fresh=null,wait=0;
+async function api(path,method='GET',body){if(Date.now()<wait)throw Error('429');if(tok&&Date.now()>tok.e){fresh=fresh||token({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>fresh=null);await fresh}
+ if(!tok)throw Error('login');const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+tok.a,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===429)wait=Date.now()+(+r.headers.get('Retry-After')||10)*1000;if(r.status===401)tok.e=0;if(!r.ok)throw Error(r.status);const t=r.status===204?'':await r.text();try{return JSON.parse(t)}catch{return null}}
+const why=e=>({login:'O acesso ao Spotify expirou. Conecte de novo.',401:'O acesso ao Spotify expirou. Tente mais uma vez.',403:'O Spotify recusou. A conta precisa ser Premium e estar autorizada no seu app do Spotify.',404:'O Spotify não achou. Confira se o link é de uma playlist criada por uma pessoa e se há um aparelho com o Spotify aberto.',429:'O Spotify pediu uma pausa nos pedidos. Espere um pouco e tente de novo.'})[e.message]||'Não consegui falar com o Spotify. Confira a internet.';
+function sp(){const el=$('sp');
+ if(!can){el.innerHTML='<p>Aqui você monta o treino e usa o cronômetro. Para puxar a playlist e controlar o Spotify, esta página precisa ser aberta fora do Claude, porque aqui a conexão é bloqueada.</p>';$('man').open=!w.songs.length;return}
+ if(!tok){el.innerHTML=`<ol class="steps"><li>Abra o <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">painel do Spotify</a> e crie um app com a opção Web API.</li><li>Em Redirect URI, cole <code>${esc(home)}</code></li><li>Copie o Client ID do app e cole aqui.</li></ol><label>Client ID<input id="cid" value="${esc(cid)}" autocomplete="off"></label><button id="login" class="go">Conectar ao Spotify</button>`;
+  $('login').onclick=async()=>{cid=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(cid))return say('O Client ID tem 32 letras e números. Confira se copiou inteiro.');put('tb-cid',cid);const v=b64(crypto.getRandomValues(new Uint8Array(48))),s=b64(crypto.getRandomValues(new Uint8Array(12)));put('tb-pkce',{v,s});
+   const c=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:home,state:s,code_challenge_method:'S256',code_challenge:c,scope:'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative'})};return}
+ el.innerHTML=`<p>Conectado ao Spotify.${w.pl?` Playlist: <a href="https://open.spotify.com/playlist/${w.pl.id}" target="_blank" rel="noopener">${esc(w.pl.name)}</a>`:''}</p>${lists.length?`<label>Minhas playlists<select id="mine"><option value="">Escolher…</option>${lists.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`:''}<label>Ou cole o link da playlist<input id="link" placeholder="https://open.spotify.com/playlist/…"></label><div class="row"><button id="pull" class="go">Puxar músicas</button><button id="bye">Desconectar</button></div>`;
+ if($('mine'))$('mine').onchange=e=>e.target.value&&pull(e.target.value);$('pull').onclick=()=>{const m=$('link').value.match(/playlist[/:]([A-Za-z0-9]{10,40})/);m?pull(m[1]):say('Cole o link de uma playlist do Spotify.')};$('bye').onclick=()=>{tok=null;lists=[];put('tb-tok',null);sp();render()}}
+async function pull(pid){say('Puxando as músicas…');try{const p=await api(`/playlists/${pid}?fields=name`),S=[];for(let o=0;o<500;o+=100){const q=await api(`/playlists/${pid}/items?limit=100&offset=${o}`);q.items.forEach((x,i)=>{const t=x.item&&typeof x.item==='object'?x.item:x.track&&typeof x.track==='object'?x.track:null;if(t?.duration_ms)S.push({n:t.name,a:(t.artists||[]).map(a=>a.name).join(', '),d:t.duration_ms/1000,k:o+i,uri:t.uri,img:(t.album?.images||[]).at(-1)?.url,url:t.external_urls?.spotify})});if(!q.next)break}
+ if(!S.length)return say('Essa playlist não tem músicas que eu consiga ler.');change(()=>{const c=clean({songs:S,pl:{id:pid,name:p?.name}});w.songs=c.songs;w.pl=c.pl});sp();say(`${S.length} músicas de ${w.pl.name}. Use "Um bloco por música" ou ajuste os blocos que já tem.`)}catch(e){say(why(e))}}
+async function mine(){try{lists=((await api('/me/playlists?limit=50'))?.items||[]).filter(Boolean);sp()}catch{}}
+async function back(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;const k=get('tb-pkce');put('tb-pkce',null);history.replaceState(null,'',home);if(q.has('error')||!k||q.get('state')!==k.s)return say('A conexão com o Spotify foi cancelada.');
+ try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:home,code_verifier:k.v});say('Spotify conectado. Escolha a playlist.')}catch{say('O Spotify não aceitou a conexão. Confira o Client ID e o Redirect URI.')}}
+
+/* ---------- Workout screen. With Spotify, the song position is the clock. ---------- */
+let on=false,play=false,base=0,at=0,hold=0,solo=false,tick=0,lock=null,last=-1,busy=false,polling=false;
+const pos=()=>base+(play?(Date.now()-at)/1000:0),setp=(p,pl=play)=>{base=Math.max(0,p);at=Date.now();play=pl},sync=()=>linked()&&!solo;
+const find=(L,p)=>{let s=0;for(let i=0;i<L.length;i++){if(p<s+L[i].d)return{i,s,x:L[i]};s+=L[i].d}return null};
+async function cmd(p,go){busy=true;try{if(sync()&&p<music()){const m=find(w.songs,p);
+  if(go){let dev='';const D=(await api('/me/player/devices'))?.devices||[],d=D.find(x=>x.is_active)||D.find(x=>!x.is_restricted);if(!d)throw Error('dev');dev='?device_id='+encodeURIComponent(d.id);
+   const body=m.x.k!=null?{context_uri:'spotify:playlist:'+w.pl.id,offset:{position:m.x.k},position_ms:Math.round((p-m.s)*1000)}:{uris:[m.x.uri],position_ms:Math.round((p-m.s)*1000)};
+   await api('/me/player/shuffle?state=false&'+dev.slice(1),'PUT').catch(()=>{});await api('/me/player/play'+dev,'PUT',body)}
+  else await api('/me/player/pause','PUT')}
+  hold=Date.now()+2500;setp(p,go);$('rm').textContent='';$('solo').hidden=true}
+ catch(e){if(!go){setp(p,false);$('rm').textContent='O treino pausou, mas não consegui pausar a música.'}else{setp(p,false);$('rm').textContent=e.message==='dev'?'Abra o Spotify no celular ou no computador, dê play em qualquer música e tente de novo aqui.':why(e);$('solo').hidden=false}}
+ busy=false;draw()}
+async function poll(){if(!on||!sync()||busy||polling||Date.now()<hold||pos()>=music()-2)return;polling=true;
+ try{const t0=Date.now(),s=await api('/me/player');if(!on||busy||Date.now()<hold||!sync())return;
+  if(!s?.item)$('rm').textContent='O Spotify não está tocando em nenhum aparelho. O cronômetro continua.';
+  else{const ids=[s.item.uri,s.item.linked_from?.uri];let c=0,best=null;w.songs.forEach(m=>{if(ids.includes(m.uri)||m.n===s.item.name&&Math.abs(m.d-s.item.duration_ms/1000)<2){if(best===null||Math.abs(c-pos())<Math.abs(best-pos()))best=c}c+=m.d});
+   if(best===null)$('rm').textContent='Está tocando uma música fora da playlist. O cronômetro continua sozinho.';
+   else{const p=best+s.progress_ms/1000;$('rm').textContent='';if(!s.is_playing){if(s.progress_ms===0&&pos()>5)setp(pos(),false);else setp(p,false)}else setp(p+(Date.now()-t0)/2000,true)}}draw()}
+ catch(e){if(e.message!=='429')$('rm').textContent=why(e)+' O cronômetro continua.'}finally{polling=false}}
+function draw(){if(!on)return;const p=pos(),T=total(),f=find(w.items,p),R=$('run');$('pp').textContent=play?'Pausar':'Continuar';
+ if(!f){if(play)setp(T,false);R.style.background='var(--z1)';R.style.color=Z[1][2];$('rz').textContent='';$('rn').textContent='Treino completo';$('rc').textContent=mm(T);$('rt').textContent='Bom trabalho.';$('nx').textContent='';$('nx').style.background='none';$('re').textContent='';$('rl').textContent='';$('pp').disabled=$('next').disabled=true;$('rs').innerHTML='';graph($('rg'),92,1,T);return}
+ $('pp').disabled=$('next').disabled=false;const b=f.x,left=Math.ceil(f.s+b.d-p),n=w.items[f.i+1];R.style.background=`var(--z${b.z})`;R.style.color=Z[b.z][2];
+ if(last!==f.i){if(last>=0&&play)try{navigator.vibrate?.(200)}catch{}last=f.i}
+ $('rz').textContent=`${Z[b.z][0]}, ${Z[b.z][1]}`;$('rn').textContent=b.n;$('rc').textContent=mm(left);$('rt').textContent=b.t;
+ const x=$('nx');x.textContent=n?(left<=10?`Prepare em ${left}: `:'Depois: ')+`${n.n}, ${Z[n.z][0]}, ${mm(n.d)}`:'Último bloco';x.style.background=n?`var(--z${n.z})`:'none';x.style.color=n?Z[n.z][2]:'inherit';x.style.border=n?'2px solid currentColor':'0';
+ $('re').textContent='Feito '+mm(p);$('rl').textContent='Falta '+mm(T-p);
+ const m=find(w.songs,p),key=m?m.i+m.x.n:'';if($('rs').dataset.k!==key){$('rs').dataset.k=key;$('rs').innerHTML=m?`${m.x.img?`<img src="${esc(m.x.img)}" alt="">`:''}<span><b>${m.x.url?`<a href="${esc(m.x.url)}" target="_blank" rel="noopener">${esc(m.x.n)}</a>`:esc(m.x.n)}</b>${m.x.a?`<br>${esc(m.x.a)}`:''}</span>`:''}
+ graph($('rg'),92,1,p)}
+const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+$('start').onclick=()=>{on=true;solo=false;last=-1;$('rs').dataset.k='-';$('rm').textContent='';$('solo').hidden=true;$('run').hidden=false;document.body.style.overflow='hidden';setp(0,false);draw();cmd(0,true);wake();$('pp').focus();clearInterval(tick);let c=0;tick=setInterval(()=>{draw();if(++c%20===0)poll()},250)};
+$('exit').onclick=()=>{const was=play&&sync();on=false;play=false;clearInterval(tick);lock?.release?.().catch(()=>{});lock=null;$('run').hidden=true;document.body.style.overflow='';if(was)api('/me/player/pause','PUT').catch(()=>{});$('start').focus()};
+$('pp').onclick=()=>busy||cmd(pos(),!play);
+$('next').onclick=()=>{const f=find(w.items,pos());if(f&&!busy)cmd(f.s+f.x.d,play)};
+$('prev').onclick=()=>{if(busy)return;const p=Math.min(pos(),total()-.01),f=find(w.items,p);if(f)cmd(p-f.s>4||!f.i?f.s:f.s-w.items[f.i-1].d,play)};
+$('solo').onclick=()=>{solo=true;cmd(pos(),true)};
+addEventListener('keydown',e=>{if(!on)return;if(e.key==='Escape')$('exit').click();if(e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('pp').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){wake();draw();poll()}});
+
+const ro=new ResizeObserver(()=>{graph($('g'),290);draw()});ro.observe($('g'));
+const boot=d=>{const x=d?.w?d:get('tb-draft');if(x?.w){w=clean(x.w);id=x.id||null}sp();render()};
+self.claude?.hot?.snapshot?.(()=>({w,id}));if(self.claude?.hot?.ready)claude.hot.ready(boot);else boot(self.claude?.hot?.data);
+if(!self.claude?.use){saves=(get('tb-lib')||[]).filter(s=>s?.w).map(s=>({...s,w:clean(s.w)}));lib()}
+else{$('ln').textContent='Carregando seus treinos…';lib0()}
+async function lib0(){const u=n=>claude.use(n).catch(()=>null),[db,user]=await Promise.all([u('db'),u('user')]),me=await user?.id?.();if(!db||!me){saves=(get('tb-lib')||[]).filter(s=>s?.w);return lib()}
+ store=db.collection('data/users/'+me);const t=setTimeout(()=>$('ln').textContent='Seus treinos estão demorando para carregar.',10000);store.onSnapshot(q=>{clearTimeout(t);saves=q.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.w).sort((a,b)=>b.at-a.at);lib()},()=>{clearTimeout(t);$('ln').hidden=false;$('ln').textContent='Não consegui carregar seus treinos. Recarregue a página.'})}
+if(can)(async()=>{await back();sp();render();if(tok)mine()})();
+}
+</script></body></html>
