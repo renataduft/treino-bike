@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino de bike com música</title>
-<meta name="claude:search" content="Ferramenta para montar aulas de bike indoor em partes com nome e blocos de intensidade alinhados às músicas de uma playlist. Estima calorias e mostra a frequência cardíaca de cada zona. Mostra o gráfico do treino e uma tela cheia com contagem regressiva, em que a cor muda conforme a zona. Também serve como timer de spinning, cronômetro de intervalos ou player de treino com Spotify.">
+<title>DropZone</title>
+<meta name="claude:search" content="DropZone, ferramenta para montar aulas de bike indoor em partes com nome e blocos de intensidade alinhados às músicas de uma playlist. Estima calorias e mostra a frequência cardíaca de cada zona. Mostra o gráfico do treino e uma tela cheia com contagem regressiva, em que a cor muda conforme a zona. Também serve como timer de spinning, cronômetro de intervalos ou player de treino com Spotify.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#ffd04a,#12303b);--ink:light-dark(#06303a,#f2fbf8);--bg:light-dark(#fff,#0a1c23);--sea:#0b5c6b;--line:light-dark(#b9d2d4,#2b4d57);--soft:light-dark(#eaf4f3,#12303b);--hot:light-dark(#b92f12,#ff9a7d);
@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding:24px max(4vw,16px)}.in{max-width:1160px;margin:auto}.sky{background:var(--sky);color:var(--skyink,var(--ink));padding-bottom:20px}
-h1{font-size:20px;font-weight:800;margin:0}h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px;max-width:66ch}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}#tag{margin:2px 0 0;font-weight:600}h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px;max-width:66ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
 button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px}
 .sky button{color:var(--ink);border-color:light-dark(#06303a55,#5d8a94)}button{font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}
@@ -45,7 +45,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 @media(prefers-reduced-motion:reduce){#run{transition:none}}
 </style></head><body>
 <header class="band sky"><div class="in">
-<div class="row top"><h1 id="ttl"></h1><div class="row"><button id="undo">Desfazer</button><button id="save">Salvar</button></div></div>
+<div class="row top"><div><h1 id="ttl"></h1><p id="tag"></p></div><div class="row"><button id="undo">Desfazer</button><button id="save">Salvar</button></div></div>
 <input id="name" aria-label="Nome do treino" maxlength="60">
 <p id="sum"></p><svg id="g" role="img" aria-label="Gráfico do treino: blocos de intensidade em cima, músicas embaixo"></svg>
 <ul id="leg" aria-label="Frequência cardíaca de cada zona"></ul>
@@ -77,11 +77,11 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),copy=x=>JSON.parse(JSON.stringify(x));
-const CFG={title:'Treino de bike com música',start:'Começar treino',end:'Treino completo',bye:'Bom trabalho.',sky:'',sea:'',b:[50,60,70,80,90,100],z:[['Z1 Leve','esforço 2 a 3 de 10','#8cc3bf'],['Z2 Moderado','esforço 4 a 5 de 10','#0f6b78'],['Z3 Ritmado','esforço 6 de 10','#ffc52e'],['Z4 Forte','esforço 7 a 8 de 10','#f4692f'],['Z5 Máximo','esforço 9 a 10 de 10','#a3123f']].map(([n,e,c])=>({n,e,c}))};
+const OLD='Treino de bike com música',CFG={title:'DropZone',tag:'The rhythm of your ride',start:'Começar treino',end:'Treino completo',bye:'Bom trabalho.',sky:'',sea:'',b:[50,60,70,80,90,100],z:[['Z1 Leve','esforço 2 a 3 de 10','#8cc3bf'],['Z2 Moderado','esforço 4 a 5 de 10','#0f6b78'],['Z3 Ritmado','esforço 6 de 10','#ffc52e'],['Z4 Forte','esforço 7 a 8 de 10','#f4692f'],['Z5 Máximo','esforço 9 a 10 de 10','#a3123f']].map(([n,e,c])=>({n,e,c}))};
 /* Dark or white text, whichever contrasts more with the colour. */
 const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),inkOn=h=>{const L=lum(h);return 1.05/(L+.05)>(L+.05)/(lum('#06303a')+.05)?'#ffffff':'#06303a'};
 const cleanCfg=x=>{const t=(v,d,n=60)=>typeof v==='string'&&v.trim()?v.slice(0,n):d,c=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,b=Array.isArray(x?.b)&&x.b.length===6?x.b.map(v=>Math.round(+v)):[],ok=b.length&&b.every((v,i)=>v>=20&&v<=100&&(!i||v>b[i-1]));
- return{title:t(x?.title,CFG.title),start:t(x?.start,CFG.start),end:t(x?.end,CFG.end),bye:t(x?.bye,CFG.bye),sky:c(x?.sky,''),sea:c(x?.sea,''),b:ok?b:[...CFG.b],z:CFG.z.map((d,i)=>({n:t(x?.z?.[i]?.n,d.n,30),e:t(x?.z?.[i]?.e,d.e),c:c(x?.z?.[i]?.c,d.c)}))}};
+ return{title:x?.title===OLD?CFG.title:t(x?.title,CFG.title),tag:t(x?.tag,CFG.tag),start:t(x?.start,CFG.start),end:t(x?.end,CFG.end),bye:t(x?.bye,CFG.bye),sky:c(x?.sky,''),sea:c(x?.sea,''),b:ok?b:[...CFG.b],z:CFG.z.map((d,i)=>({n:t(x?.z?.[i]?.n,d.n,30),e:t(x?.z?.[i]?.e,d.e),c:c(x?.z?.[i]?.c,d.c)}))}};
 let cfg=cleanCfg(null);
 const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const sec=t=>{t=String(t).trim();if(!/^\d+([:.]\d{1,2}){0,2}$/.test(t))return 0;const p=t.split(/[:.]/).map(Number);return p.length===1?p[0]*60:p.reduce((a,b)=>a*60+b,0)};
@@ -115,10 +115,10 @@ for(const[i,k]of[['msex','sex'],['mage','age'],['mkg','kg'],['mcm','cm'],['mhr',
 $('mclr').onclick=()=>{me={};put('tb-me',null);document.querySelectorAll('#me input,#me select').forEach(e=>e.value='');person();legend();summary();zbpm();say('Dados da pessoa apagados deste navegador.')};
 
 /* ---------- Colours, texts, zones ---------- */
-const TX=[['title','Título da página'],['start','Botão de começar'],['end','Título ao terminar'],['bye','Mensagem ao terminar']];
+const TX=[['title','Título da página'],['tag','Slogan'],['start','Botão de começar'],['end','Título ao terminar'],['bye','Mensagem ao terminar']];
 function legend(){$('leg').innerHTML=cfg.z.map((z,i)=>`<li style="background:${z.c};color:${inkOn(z.c)}">${esc(z.n)}: ${hrz(i+1)}</li>`).join('')}
 function paint(){const R=document.documentElement.style;cfg.z.forEach((z,i)=>R.setProperty('--z'+(i+1),z.c));for(const k of['sky','sea'])if(cfg[k]){R.setProperty('--'+k,cfg[k]);R.setProperty(`--${k}ink`,inkOn(cfg[k]))}else{R.removeProperty('--'+k);R.removeProperty(`--${k}ink`)}
- $('ttl').textContent=cfg.title;$('start').textContent=cfg.start;legend();document.querySelectorAll('#zs li').forEach((l,i)=>l.style.borderColor=cfg.z[i].c)}
+ $('ttl').textContent=cfg.title;$('tag').textContent=cfg.tag;document.title=cfg.title;$('start').textContent=cfg.start;legend();document.querySelectorAll('#zs li').forEach((l,i)=>l.style.borderColor=cfg.z[i].c)}
 const zbpm=()=>cfg.z.forEach((z,i)=>{const e=$('zh'+i);if(e)e.textContent=hrz(i+1)});
 function panel(){$('zs').innerHTML=cfg.z.map((z,i)=>`<li style="border-color:${z.c}"><label>Nome<input id="zn${i}" data-z="n" data-i="${i}" maxlength="30" value="${esc(z.n)}"></label><label>Esforço<input id="ze${i}" data-z="e" data-i="${i}" maxlength="60" value="${esc(z.e)}"></label><div class="two" style="margin:0;grid-template-columns:1fr 1fr">${i?'':`<label>De (%FC)<input id="zb0" data-b="0" inputmode="numeric" value="${cfg.b[0]}"></label>`}<label>Até (%FC)<input id="zb${i+1}" data-b="${i+1}" inputmode="numeric" value="${cfg.b[i+1]}"></label></div><label>Cor<input type="color" id="zc${i}" data-z="c" data-i="${i}" value="${z.c}"></label><small id="zh${i}">${hrz(i+1)}</small></li>`).join('');
  $('tx').innerHTML=TX.map(([k,l])=>`<label>${l}<input id="c${k}" data-c="${k}" maxlength="60" value="${esc(cfg[k])}"></label>`).join('')+`<label>Cor do topo<input type="color" id="csky" data-c="sky" value="${cfg.sky||'#ffd04a'}"></label><label>Cor dos botões<input type="color" id="csea" data-c="sea" value="${cfg.sea||'#0b5c6b'}"></label>`}
