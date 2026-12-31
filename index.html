@@ -2,19 +2,21 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DropZone</title>
 <meta name="claude:search" content="DropZone, ferramenta para montar aulas de bike indoor em partes com nome e blocos de intensidade alinhados às músicas de uma playlist. Estima calorias e mostra a frequência cardíaca de cada zona. Mostra o gráfico do treino e uma tela cheia com contagem regressiva, em que a cor muda conforme a zona. Também serve como timer de spinning, cronômetro de intervalos ou player de treino com Spotify.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Barlow:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sky:light-dark(#1b1f24,#15181c);--ink:light-dark(#1b1f24,#f3f4f5);--bg:light-dark(#fff,#0d0f11);--sea:#c23a18;--line:light-dark(#d3d6da,#343a41);--soft:light-dark(#f3f4f6,#1b1f24);--hot:light-dark(#c23a18,#ff9a7d);
---z1:#8cc3bf;--z2:#0f6b78;--z3:#ffc52e;--z4:#f4692f;--z5:#a3123f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--sky:#2b0a4a;--ink:#fff;--bg:#16052a;--sea:#ff3d6e;--line:#5b3a80;--soft:#2b0a4a;--hot:#ffd23f;--hd:"Barlow Condensed",Impact,sans-serif;
+--z1:#5ad1e6;--z2:#3d7dff;--z3:#ffd23f;--z4:#ff7a1f;--z5:#ff2e63}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 .band{padding:24px max(4vw,16px)}.in{max-width:1160px;margin:auto}.sky{background:var(--sky);color:var(--skyink,#fff);padding-bottom:20px}
-h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}#tag{margin:2px 0 0;font-weight:600}h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px;max-width:66ch}
+h1,h2,h3,#name,#rn,#rc,#kc,.big,.sec>.row input{font-family:var(--hd);font-style:italic;font-weight:800}
+h1{font-size:clamp(46px,9vw,84px);line-height:.88;margin:0;letter-spacing:-.01em}#tag{margin:8px 0 0;font-weight:600;font-size:18px}
+h2{font-size:34px;line-height:1.15;margin:0 0 12px}h3{font-size:22px;margin:0 0 6px}p{margin:0 0 10px;max-width:66ch}
+.brand{display:flex;gap:16px;align-items:center}#logo svg{display:block;width:clamp(84px,14vw,150px);height:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
 button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px}
 .sky button{background:transparent;color:inherit;border-color:color-mix(in srgb,currentColor 45%,transparent)}button{font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:default}
-.go,.sky .go{background:var(--sea);color:var(--seaink,#fff);border-color:var(--sea)}.big{font-size:20px;font-weight:800;padding:12px 28px}
+.go,.sky .go{background:var(--sea);color:var(--seaink,#16052a);border-color:var(--sea)}.big{font-size:28px;padding:10px 34px}
 a{color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 label{display:grid;gap:3px;font-size:14px;font-weight:600}label>*{font-size:16px;font-weight:400;width:100%}
 #name{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.1;width:100%;background:none;border:0;border-bottom:2px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:0;padding:4px 0}
@@ -22,30 +24,31 @@ label{display:grid;gap:3px;font-size:14px;font-weight:600}label>*{font-size:16px
 #g{display:block;width:100%;height:320px;margin:8px 0 14px}#g [data-i]{cursor:pointer}
 .main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px 48px}@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 ol,ul{margin:0;padding:0;list-style:none}
-.sec{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px}.sec>.row input{flex:1 1 160px;font-size:18px;font-weight:800}.sec button,.b button{padding:6px 10px;font-size:14px}.sec>.row small{font-size:14px;font-weight:600}
-.b{border-bottom:1px solid var(--line);padding:10px 0 10px 20px;position:relative}.b:last-child{border:0}.b.on{background:var(--soft)}.b>i{position:absolute;left:0;top:10px;bottom:10px;width:10px;border-radius:4px}
-.l{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 80px auto;gap:8px}.b small{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}.x{padding:10px 8px 4px 0;display:grid;gap:12px}
+.sec{background:var(--soft);border:0;border-radius:10px;padding:10px 12px;margin-bottom:16px}.sec>.row input{flex:1 1 160px;font-size:24px;padding:4px 12px}.sec button,.b button{padding:6px 10px;font-size:14px}.sec>.row small{font-size:14px;font-weight:600}
+.b{border-bottom:1px solid var(--line);padding:10px 0 10px 20px;position:relative}.b:last-child{border:0}.b.on{background:#3a1360}.b>i{position:absolute;left:0;top:10px;bottom:10px;width:10px;border-radius:4px}
+.l{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 80px;gap:8px}.m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.m input{width:62px;padding:8px;text-align:center}.m span{font-size:14px;font-weight:600}.b small{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}.x{padding:10px 8px 4px 0;display:grid;gap:12px}
 .cut{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
-@media(max-width:560px){.l{grid-template-columns:minmax(0,1fr) 80px}.l>:nth-child(1){grid-column:1/-1}.l>button{grid-column:1/-1}}
+@media(max-width:560px){.l{grid-template-columns:minmax(0,1fr) 80px}.l>:nth-child(1){grid-column:1/-1}}
 .chk{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:16px;font-weight:400}.chk input{accent-color:var(--sea);width:22px;min-height:22px;flex:none}
 #leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}#leg li{padding:4px 10px;border-radius:6px;font-size:14px;font-weight:600}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}#kc{font-size:28px;font-weight:800;line-height:1.15}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}#kc{font-size:36px;line-height:1.15}
 #zs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}#zs li{border-top:10px solid;padding-top:10px;display:grid;gap:8px;align-content:start}input[type=color]{padding:4px;height:44px}
 .add{margin-top:14px}.box{margin-bottom:30px}.box label{margin-bottom:10px}
 #songs{max-height:380px;overflow:auto;margin:10px 0}#songs li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}#songs span{flex:1;overflow-wrap:anywhere}#songs small{display:block}#songs img{width:44px;height:44px;border-radius:4px}
 #lib li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}#lib span{flex:1;font-weight:600;overflow-wrap:anywhere}
 .steps{list-style:decimal;padding-left:1.2em;margin-bottom:12px}.steps li{margin-bottom:6px}code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:4px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
-#run{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 16px;overflow:auto;transition:background .4s}
-#run button{background:transparent;border:2px solid currentColor;min-height:52px;padding:8px 20px}#run .top{margin:0;font-weight:600}
+#run,#tap{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 16px;overflow:auto;transition:background .4s}
+#run button,#tap button{background:transparent;border:2px solid currentColor;min-height:52px;padding:8px 20px}#run .top{margin:0;font-weight:600}
 #mid{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}
 #rz,#rp{font-size:clamp(17px,2.6vw,26px);font-weight:600}#rn{font-size:clamp(26px,min(6vw,8vh),64px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
-#rc{font-size:min(30vw,24vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#rt{font-size:clamp(20px,3.5vw,34px);font-weight:600;min-height:1.4em}#nx{font-size:clamp(17px,2.6vw,24px);padding:6px 18px;border-radius:99px;margin-top:8px}
+#rc{font-size:min(30vw,19vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#rt{font-size:clamp(20px,3.5vw,34px);font-weight:600;min-height:1.4em}#nx{font-size:clamp(17px,2.6vw,24px);padding:6px 18px;border-radius:99px;margin-top:8px}
 #rs{display:flex;gap:12px;align-items:center;justify-content:center;min-height:48px}#rs img{width:56px;height:56px;border-radius:4px}#rg{width:100%;height:92px;flex:none}#mid{flex-shrink:0}#rm{text-align:center;font-weight:600;min-height:24px;margin:0 auto}
-.ctl{justify-content:center}
+#run{gap:6px}#rg{height:84px}.ctl{justify-content:center}#rr{font-family:var(--hd);font-style:italic;font-weight:800;font-size:clamp(28px,min(6vw,6.5vh),56px);line-height:1.1}
+#tap{background:var(--bg);color:var(--ink);gap:16px}#tb{display:flex;height:54px;border-radius:6px;overflow:hidden;position:relative;background:var(--soft);flex:none}#tb div{overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;padding:4px 6px}#tb i{position:absolute;top:0;bottom:0;width:3px;background:#fff}#tt{font:italic 800 clamp(64px,18vw,130px)/1 var(--hd);text-align:center}#tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#tap #tk button{min-height:84px;font:italic 800 28px/1.1 var(--hd);border:0}
 @media(prefers-reduced-motion:reduce){#run{transition:none}}
 </style></head><body>
 <header class="band sky"><div class="in">
-<div class="row top"><div><h1 id="ttl"></h1><p id="tag"></p></div><div class="row"><button id="undo">Desfazer</button><button id="save">Salvar</button></div></div>
+<div class="row top"><div class="brand"><span id="logo"></span><div><h1 id="ttl"></h1><p id="tag"></p></div></div><div class="row"><button id="undo">Desfazer</button><button id="wipe">Apagar tudo</button><button id="save">Salvar</button></div></div>
 <input id="name" aria-label="Nome do treino" maxlength="60">
 <p id="sum"></p><svg id="g" role="img" aria-label="Gráfico do treino: blocos de intensidade em cima, músicas embaixo"></svg>
 <ul id="leg" aria-label="Frequência cardíaca de cada zona"></ul>
@@ -53,7 +56,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 <p id="msg" role="status"></p></div></header>
 <main class="band"><div class="in main">
 <section><h2>Partes da aula</h2><p>Dê o nome que quiser a cada parte. Dentro dela, cada bloco pode ser dividido, por exemplo para separar o refrão.</p><label class="chk"><input type="checkbox" id="comp">Ao mudar um tempo, compensar no bloco seguinte para não sair da música</label><div id="list"></div>
-<div class="row add"><button id="add" class="go">Adicionar parte da aula</button><button id="per">Um bloco por música</button><button id="fit">Terminar junto com a playlist</button></div></section>
+<div class="row add"><button id="add" class="go">Adicionar parte da aula</button><button id="per">Um bloco por música</button><button id="fit">Terminar junto com a playlist</button><button id="sug">Sugerir divisão nas músicas inteiras</button></div><p style="margin-top:10px">O Spotify não informa onde fica o refrão nem o ritmo da música. A sugestão usa um modelo comum de canção e só a duração, então confira ouvindo. Para marcar no ponto certo, use "Ouvir e marcar" no bloco.</p></section>
 <aside>
 <div class="box"><h2>Músicas</h2>
 <div id="sp"></div>
@@ -70,30 +73,41 @@ ol,ul{margin:0;padding:0;list-style:none}
 <div class="two" id="tx"></div><button id="creset">Voltar às cores e textos originais</button></div></main>
 <div id="run" role="dialog" aria-label="Treino em andamento" hidden>
 <div class="row top"><span id="re"></span><span id="rl"></span><span id="rk"></span><button id="exit">Sair</button></div>
-<div id="mid"><div id="rp"></div><div id="rn"></div><div id="rz"></div><div id="rc" role="timer"></div><div id="rt"></div><div id="nx"></div></div>
+<div id="mid"><div id="rp"></div><div id="rn"></div><div id="rz"></div><div id="rc" role="timer"></div><div id="rr"></div><div id="rt"></div><div id="nx"></div></div>
 <div id="rs"></div><svg id="rg" aria-hidden="true"></svg>
 <p id="rm" role="status"></p>
 <div class="row ctl"><button id="prev">Bloco anterior</button><button id="pp">Pausar</button><button id="next">Próximo bloco</button><button id="solo" hidden>Seguir só com o cronômetro</button></div></div>
+<div id="tap" role="dialog" aria-label="Ouvir e marcar os trechos" hidden>
+<div class="row top"><h2 id="tn" style="margin:0"></h2><button id="tcancel">Cancelar</button></div>
+<div id="tt" role="timer"></div><div id="tb"></div><p id="tm" role="status" style="margin:0 auto;text-align:center"></p>
+<div id="tk"></div>
+<div class="row ctl"><button id="tback">Voltar 10 s</button><button id="tpp">Pausar</button><button id="tundo">Desfazer marca</button><button id="tdone">Concluir</button><button id="tsolo" hidden>Marcar sem a música</button></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),copy=x=>JSON.parse(JSON.stringify(x));
-const OLD='Treino de bike com música',CFG={title:'DropZone',tag:'The rhythm of your ride',start:'Começar treino',end:'Treino completo',bye:'Bom trabalho.',sky:'',sea:'',b:[50,60,70,80,90,100],z:[['Z1 Leve','esforço 2 a 3 de 10','#8cc3bf'],['Z2 Moderado','esforço 4 a 5 de 10','#0f6b78'],['Z3 Ritmado','esforço 6 de 10','#ffc52e'],['Z4 Forte','esforço 7 a 8 de 10','#f4692f'],['Z5 Máximo','esforço 9 a 10 de 10','#a3123f']].map(([n,e,c])=>({n,e,c}))};
+const OLD='Treino de bike com música',CFG={title:'DropZone',tag:'The rhythm of your ride',start:'Começar treino',end:'Treino completo',bye:'Bom trabalho.',sky:'',sea:'',b:[50,60,70,80,90,100],z:[['Z1 Leve','esforço 2 a 3 de 10','#5ad1e6'],['Z2 Moderado','esforço 4 a 5 de 10','#3d7dff'],['Z3 Ritmado','esforço 6 de 10','#ffd23f'],['Z4 Forte','esforço 7 a 8 de 10','#ff7a1f'],['Z5 Máximo','esforço 9 a 10 de 10','#ff2e63']].map(([n,e,c])=>({n,e,c}))};
+const OLDC=['#8cc3bf','#0f6b78','#ffc52e','#f4692f','#a3123f'];
 /* Dark or white text, whichever contrasts more with the colour. */
-const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),inkOn=h=>{const L=lum(h);return 1.05/(L+.05)>(L+.05)/(lum('#14171a')+.05)?'#ffffff':'#14171a'};
+const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),inkOn=h=>{const L=lum(h);return 1.05/(L+.05)>(L+.05)/(lum('#16052a')+.05)?'#ffffff':'#16052a'};
 const cleanCfg=x=>{const t=(v,d,n=60)=>typeof v==='string'&&v.trim()?v.slice(0,n):d,c=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,b=Array.isArray(x?.b)&&x.b.length===6?x.b.map(v=>Math.round(+v)):[],ok=b.length&&b.every((v,i)=>v>=20&&v<=100&&(!i||v>b[i-1]));
- return{title:x?.title===OLD?CFG.title:t(x?.title,CFG.title),tag:t(x?.tag,CFG.tag),start:t(x?.start,CFG.start),end:t(x?.end,CFG.end),bye:t(x?.bye,CFG.bye),sky:c(x?.sky,''),sea:c(x?.sea,''),b:ok?b:[...CFG.b],z:CFG.z.map((d,i)=>({n:t(x?.z?.[i]?.n,d.n,30),e:t(x?.z?.[i]?.e,d.e),c:c(x?.z?.[i]?.c,d.c)}))}};
+ return{title:x?.title===OLD?CFG.title:t(x?.title,CFG.title),tag:t(x?.tag,CFG.tag),start:t(x?.start,CFG.start),end:t(x?.end,CFG.end),bye:t(x?.bye,CFG.bye),sky:c(x?.sky,''),sea:c(x?.sea,''),b:ok?b:[...CFG.b],z:CFG.z.map((d,i)=>({n:t(x?.z?.[i]?.n,d.n,30),e:t(x?.z?.[i]?.e,d.e),c:x?.z?.[i]?.c===OLDC[i]?d.c:c(x?.z?.[i]?.c,d.c)}))}};
 let cfg=cleanCfg(null);
+/* The mark: a wheel whose spokes are sound bars that rise until the drop. Longer bars take the hotter zone colours. */
+const wheel=N=>{let o='';for(let i=0;i<N;i++){const f=i/N,l=6+30*f**1.7*(.62+.38*Math.abs(Math.sin(i*2.1))),z=Math.min(4,Math.floor(l/7.4)),a=(f*360+100)*Math.PI/180,p=q=>(60+q*Math.cos(a)).toFixed(1)+' '+(60+q*Math.sin(a)).toFixed(1);o+=`<path d="M${p(22)}L${p(22+l)}" stroke="${['#5ad1e6','#3d7dff','#ffd23f','#ff7a1f','#ff2e63'][z]}" stroke-width="${(105/N).toFixed(1)}" stroke-linecap="round"/>`}
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 16 94 106" aria-hidden="true">${o}<circle cx="60" cy="60" r="16" fill="#fff"/><path d="M52 55h16L60 69z" fill="#2b0a4a" stroke="#2b0a4a" stroke-width="2" stroke-linejoin="round"/></svg>`};
+$('logo').innerHTML=wheel(22);{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(wheel(14));document.head.append(l)}
 const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const sec=t=>{t=String(t).trim();if(!/^\d+([:.]\d{1,2}){0,2}$/.test(t))return 0;const p=t.split(/[:.]/).map(Number);return p.length===1?p[0]*60:p.reduce((a,b)=>a*60+b,0)};
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const demo=()=>({name:'Subidas e sprints',pl:null,secs:['Aquecimento','Subida','Ataque','Subida em pé','Ataque final','Volta à calma'].map(n=>({n})),
  songs:[228,204,246,197,232,214,251,208].map((d,i)=>({n:'Música de exemplo '+(i+1),a:'',d})),
- items:[['Pedal leve',1,228,'85 rpm',0],['Ritmo de base',2,204,'90 rpm',0],['Verso',3,70,'70 rpm',1],['Refrão',4,40,'Em pé, 65 rpm',1],['Verso',3,76,'70 rpm',1],['Refrão final',4,60,'Em pé, 65 rpm',1],['Recuperação',1,90,'Solta as pernas',2],['Sprint',5,30,'110 rpm',2],['Recuperação',2,77,'90 rpm',2],['Sentado',3,146,'70 rpm',3],['Em pé',4,86,'60 rpm',3],['Recuperação',1,124,'Beba água',4],['Aceleração',4,60,'95 rpm',4],['Tudo que sobrou',5,30,'110 rpm',4],['Base',2,251,'90 rpm',5],['Soltar',1,208,'Sem carga',5]].map(([n,z,d,t,g])=>({n,z,d,t,g}))});
+ items:[['Pedal leve',1,228,'',85,0],['Ritmo de base',2,204,'',90,0],['Verso',3,70,'',70,1],['Refrão',4,40,'Em pé',65,1],['Verso',3,76,'',70,1],['Refrão final',4,60,'Em pé',65,1],['Recuperação',1,90,'Solta as pernas',0,2],['Sprint',5,30,'',110,2],['Recuperação',2,77,'',90,2],['Sentado',3,146,'',70,3],['Em pé',4,86,'',60,3],['Recuperação',1,124,'Beba água',0,4],['Aceleração',4,60,'',95,4],['Tudo que sobrou',5,30,'',110,4],['Base',2,251,'',90,5],['Soltar',1,208,'Sem carga',0,5]].map(([n,z,d,t,r,g])=>({n,z,d,t,g,r1:r&&r-5,r2:r&&r+5}))});
 /* Everything that enters the page (codes, storage) passes here. Workouts from the first version have no parts: they get one. */
+const rpm=(a,b)=>{const q=v=>{v=Math.round(+v);return v>=20&&v<=220?v:0};a=q(a);b=q(b);return a&&b?{r1:Math.min(a,b),r2:Math.max(a,b)}:{r1:a||b,r2:a||b}},rtx=b=>b.r1?(b.r1===b.r2?b.r1:b.r1+' a '+b.r2)+' rpm':'';
 const clean=x=>{const t=(v,n=120)=>String(v??'').slice(0,n),u=(v,h)=>typeof v==='string'&&v.startsWith(h)?v:'',secs=(Array.isArray(x?.secs)&&x.secs.length?x.secs:[{n:'Aula'}]).slice(0,60).map(s=>({n:t(s?.n,40)||'Parte da aula'}));
  return{name:t(x?.name,60)||'Meu treino',pl:/^[A-Za-z0-9]{10,40}$/.test(x?.pl?.id)?{id:x.pl.id,name:t(x.pl.name)}:null,secs,
  songs:(Array.isArray(x?.songs)?x.songs:[]).slice(0,500).map(s=>({n:t(s.n,200),a:t(s.a,200),d:Math.max(1,+s.d||1),k:Number.isInteger(s.k)?s.k:null,uri:u(s.uri,'spotify:'),img:u(s.img,'https://i.scdn.co/'),url:u(s.url,'https://open.spotify.com/')})),
- items:(Array.isArray(x?.items)?x.items:[]).slice(0,400).map(b=>({n:t(b.n,60),z:Math.min(5,Math.max(1,Math.round(+b.z)||1)),d:Math.min(36000,Math.max(5,Math.round(+b.d)||60)),t:t(b.t),g:Math.min(secs.length-1,Math.max(0,Math.round(+b.g)||0))})).sort((a,b)=>a.g-b.g)}};
+ items:(Array.isArray(x?.items)?x.items:[]).slice(0,400).map(b=>({n:t(b.n,60),z:Math.min(5,Math.max(1,Math.round(+b.z)||1)),d:Math.min(36000,Math.max(5,Math.round(+b.d)||60)),t:t(b.t),...rpm(b.r1,b.r2),g:Math.min(secs.length-1,Math.max(0,Math.round(+b.g)||0))})).sort((a,b)=>a.g-b.g)}};
 let w=clean(demo()),sel=null,hist=[],saves=[],store=null,id=null;
 const say=t=>$('msg').textContent=t;
 const total=()=>w.items.reduce((a,b)=>a+b.d,0),music=()=>w.songs.reduce((a,b)=>a+b.d,0);
@@ -121,7 +135,7 @@ function paint(){const R=document.documentElement.style;cfg.z.forEach((z,i)=>R.s
  $('ttl').textContent=cfg.title;$('tag').textContent=cfg.tag;document.title=cfg.title;$('start').textContent=cfg.start;legend();document.querySelectorAll('#zs li').forEach((l,i)=>l.style.borderColor=cfg.z[i].c)}
 const zbpm=()=>cfg.z.forEach((z,i)=>{const e=$('zh'+i);if(e)e.textContent=hrz(i+1)});
 function panel(){$('zs').innerHTML=cfg.z.map((z,i)=>`<li style="border-color:${z.c}"><label>Nome<input id="zn${i}" data-z="n" data-i="${i}" maxlength="30" value="${esc(z.n)}"></label><label>Esforço<input id="ze${i}" data-z="e" data-i="${i}" maxlength="60" value="${esc(z.e)}"></label><div class="two" style="margin:0;grid-template-columns:1fr 1fr">${i?'':`<label>De (%FC)<input id="zb0" data-b="0" inputmode="numeric" value="${cfg.b[0]}"></label>`}<label>Até (%FC)<input id="zb${i+1}" data-b="${i+1}" inputmode="numeric" value="${cfg.b[i+1]}"></label></div><label>Cor<input type="color" id="zc${i}" data-z="c" data-i="${i}" value="${z.c}"></label><small id="zh${i}">${hrz(i+1)}</small></li>`).join('');
- $('tx').innerHTML=TX.map(([k,l])=>`<label>${l}<input id="c${k}" data-c="${k}" maxlength="60" value="${esc(cfg[k])}"></label>`).join('')+`<label>Cor do topo<input type="color" id="csky" data-c="sky" value="${cfg.sky||'#1b1f24'}"></label><label>Cor dos botões<input type="color" id="csea" data-c="sea" value="${cfg.sea||'#c23a18'}"></label>`}
+ $('tx').innerHTML=TX.map(([k,l])=>`<label>${l}<input id="c${k}" data-c="${k}" maxlength="60" value="${esc(cfg[k])}"></label>`).join('')+`<label>Cor do topo<input type="color" id="csky" data-c="sky" value="${cfg.sky||'#2b0a4a'}"></label><label>Cor dos botões<input type="color" id="csea" data-c="sea" value="${cfg.sea||'#ff3d6e'}"></label>`}
 let cfgT=0;const keepCfg=()=>{put('tb-cfg',cfg);clearTimeout(cfgT);cfgT=setTimeout(()=>store?.doc('cfg').set({cfg:copy(cfg)}).catch(()=>{}),900)};
 const setCfg=e=>{const t=e.target,D=t.dataset;if(D.z)cfg.z[D.i][D.z]=t.value.trim()||CFG.z[D.i][D.z];else if(D.c)cfg[D.c]=t.value.trim()||CFG[D.c];
  else if(D.b){if(e.type==='input')return;const b=[...cfg.b];b[D.b]=Math.round(num(t.value,1,100));if(cleanCfg({b}).b.join()!==b.join()){t.value=cfg.b[D.b];return say('As porcentagens precisam subir de uma zona para a outra, entre 20 e 100.')}cfg.b=b;zbpm()}
@@ -131,7 +145,7 @@ $('creset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.
 
 /* ---------- Graph ---------- */
 const short=(n,W)=>{const c=Math.floor(W/8.2);return c<3?'':n.length>c?n.slice(0,c-1)+'…':n};
-function graph(svg,H,live,at){const X=svg.clientWidth;if(!X)return;const T=Math.max(total(),live?0:music(),1),sx=X/T,strip=live?0:44,base=H-strip-4;let x=0,o='';
+function graph(svg,H,live,at){const X=svg.clientWidth;if(!X)return;if(!live&&!w.items.length&&!w.songs.length){svg.innerHTML=`<text x="0" y="150" font-size="18" font-weight="600" fill="currentColor">Puxe uma playlist ou adicione uma parte.</text>`;return}const T=Math.max(total(),live?0:music(),1),sx=X/T,strip=live?0:44,base=H-strip-4;let x=0,o='';
  if(!live)w.secs.forEach((s,g)=>{const d=w.items.reduce((a,b)=>a+(b.g===g?b.d:0),0)*sx;if(!d)return;o+=`<rect x="${x}" y="22" width="${Math.max(1,d-3)}" height="3" fill="currentColor"/><text x="${x}" y="15" font-size="14" font-weight="800" fill="currentColor">${esc(short(s.n,d-6))}<title>${esc(s.n)}</title></text>`;x+=d});x=0;
  w.items.forEach((b,i)=>{const W=b.d*sx,h=(base-(live?4:52))*(.2+.16*b.z);
   o+=`<rect ${live?'':`data-i="${i}"`} x="${x}" y="${base-h}" width="${Math.max(1,W-1.5)}" height="${h}" rx="3" fill="${live?'currentColor':`var(--z${b.z})`}" ${live?`opacity="${x+W<=at*sx?.9:x<=at*sx?.6:.3}"`:`stroke="currentColor" stroke-width="${i===sel?3:1}"`}><title>${esc(b.n)} ${mm(b.d)}</title></rect>`;
@@ -147,37 +161,42 @@ const from=i=>w.items.slice(0,i).reduce((x,b)=>x+b.d,0);
 const ref=i=>{const s=from(i),m=find(w.songs,s+.6);return m&&s+w.items[i].d<=m.s+m.x.d+1?{off:Math.max(0,Math.round(s-m.s)),n:m.x.n}:{off:0,n:''}};
 let open=-1;const opts=z=>cfg.z.map((q,k)=>`<option value="${k+1}"${z===k+1?' selected':''}>${esc(q.n)}</option>`).join('');
 function summary(){const T=total(),M=music(),d=T-M,k=kcal();
+ if(!T&&!M)return $('sum').textContent='Treino vazio.';
  $('sum').textContent=`Treino de ${mm(T)}`+(w.songs.length?`, playlist de ${mm(M)}. `+(Math.abs(d)<2?'Terminam juntos.':d>0?`Faltam ${mm(d)} de música.`:`Sobram ${mm(-d)} de música.`):'. Ainda sem músicas.')+(k?` Cerca de ${k.k} kcal.`:'')}
 function row(b,i){const o=open===i,q=ref(i),E=mm(q.off+b.d);
- return`<li class="b${i===sel?' on':''}" data-i="${i}"><i style="background:var(--z${b.z})"></i><div class="l"><input id="n${i}" data-f="n" maxlength="60" value="${esc(b.n)}" aria-label="Nome do bloco"><select id="z${i}" data-f="z" aria-label="Intensidade">${opts(b.z)}</select><input id="d${i}" data-f="d" value="${mm(b.d)}" aria-label="Tempo"><button id="o${i}" data-a="open" aria-expanded="${o}">${o?'Fechar':'Dividir e mais'}</button></div>
-<small>${q.n?`${esc(q.n)}, de ${mm(q.off)} a ${E}. `:''}${esc(b.t)}</small>${o?`<div class="x"><label>Orientação na tela<input id="t${i}" data-f="t" maxlength="120" value="${esc(b.t)}" placeholder="Ex.: 90 rpm, 180 W"></label>
+ return`<li class="b${i===sel?' on':''}" data-i="${i}"><i style="background:var(--z${b.z})"></i><div class="l"><input id="n${i}" data-f="n" maxlength="60" value="${esc(b.n)}" aria-label="Nome do bloco"><select id="z${i}" data-f="z" aria-label="Intensidade">${opts(b.z)}</select><input id="d${i}" data-f="d" value="${mm(b.d)}" aria-label="Tempo"></div><div class="m"><input id="p${i}" data-f="r1" value="${b.r1||''}" inputmode="numeric" placeholder="de" aria-label="rpm mínimo"><span>a</span><input id="q${i}" data-f="r2" value="${b.r2||''}" inputmode="numeric" placeholder="até" aria-label="rpm máximo"><span>rpm</span>${q.n?`<button data-a="tap">Ouvir e marcar</button>`:''}<button id="o${i}" data-a="open" aria-expanded="${o}">${o?'Fechar':'Dividir e mais'}</button></div>
+<small>${q.n?`${esc(q.n)}, de ${mm(q.off)} a ${E}. `:''}${esc(b.t)}</small>${o?`<div class="x"><label>Orientação na tela<input id="t${i}" data-f="t" maxlength="120" value="${esc(b.t)}" placeholder="Ex.: em pé, carga alta"></label>
 <div><h3>Separar um trecho</h3><p>${q.n?'Use os minutos da música, como no Spotify.':'Use os minutos a partir do começo do bloco.'}</p><div class="cut"><label>Nome<input id="cn" maxlength="60" value="Refrão"></label><label>De<input id="ca" placeholder="${mm(q.off)}"></label><label>Até<input id="cb" placeholder="${E}"></label><label>Intensidade<select id="cz">${opts(Math.min(5,b.z+1))}</select></label><button data-a="cut" class="go">Separar</button></div></div>
-<div class="row"><b>Dividir em partes iguais:</b>${[2,3,4].map(n=>`<button data-a="eq" data-n="${n}"${b.d<n*5?' disabled':''}>${n}</button>`).join('')}</div>
+<div class="row"><button data-a="sug"${b.d<90?' disabled':''}>Sugerir divisão (estimada)</button></div><div class="row"><b>Dividir em partes iguais:</b>${[2,3,4].map(n=>`<button data-a="eq" data-n="${n}"${b.d<n*5?' disabled':''}>${n}</button>`).join('')}</div>
 <div class="row"><button data-a="sec">Começar nova parte da aula aqui</button><button data-a="snap"${w.songs.length?'':' disabled'}>Acabar com a música</button><button data-a="up"${i||b.g?'':' disabled'}>Subir</button><button data-a="down"${i<w.items.length-1||b.g<w.secs.length-1?'':' disabled'}>Descer</button><button data-a="dup">Duplicar</button><button data-a="del">Apagar</button></div></div>`:''}</li>`}
 function render(){keep();if(document.activeElement!==$('name'))$('name').value=w.name;summary();person();
  $('undo').disabled=!hist.length;$('start').disabled=!w.items.length;$('per').disabled=$('fit').disabled=!w.songs.length;
  const L=w.items.map(row);$('list').innerHTML=w.secs.map((s,g)=>{const I=w.items.map((b,i)=>b.g===g?i:-1).filter(i=>i>=0);return`<div class="sec" data-g="${g}"><div class="row"><input id="s${g}" data-s maxlength="40" value="${esc(s.n)}" aria-label="Nome da parte da aula"><small>${mm(I.reduce((a,i)=>a+w.items[i].d,0))}</small><button data-a="gup"${g?'':' disabled'} aria-label="Subir parte">Subir</button><button data-a="gdown"${g<w.secs.length-1?'':' disabled'} aria-label="Descer parte">Descer</button>${w.secs.length>1?`<button data-a="gjoin">Juntar com a ${g?'anterior':'próxima'}</button>`:''}</div><ol>${I.map(i=>L[i]).join('')}</ol><button data-a="gadd">Adicionar bloco</button></div>`}).join('');
  $('songs').innerHTML=w.songs.map(s=>`<li>${s.img?`<img src="${esc(s.img)}" alt="">`:''}<span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}${s.a?`<small>${esc(s.a)}</small>`:''}</span>${mm(s.d)}</li>`).join('');
  $('how').textContent=linked()?'A música começa junto, no seu Spotify.':'Sem conexão com o Spotify: aperte play na playlist na mesma hora.';
- graph($('g'),320)}
+ $('sug').disabled=!w.songs.length;graph($('g'),320)}
 $('name').oninput=e=>{w.name=e.target.value;keep()};
 $('comp').checked=get('tb-comp')!==false;$('comp').onchange=e=>put('tb-comp',e.target.checked);
 /* Render after focus has settled, then put focus back. */
 const later=f=>setTimeout(()=>{const a=document.activeElement?.id;change(f);if(a&&$(a))$(a).focus()});
 $('list').addEventListener('change',e=>{const t=e.target;if('s'in t.dataset){const g=+t.closest('.sec').dataset.g;return later(()=>w.secs[g].n=t.value.trim()||'Parte da aula')}
  const f=t.dataset.f;if(!f)return;const i=+t.closest('.b').dataset.i,b=w.items[i],nx=w.items[i+1];let v=t.value;if(f==='z')v=+v;
+ if(f==='r1'||f==='r2'){v=v.trim();const n=Math.round(+v);if(v&&!(n>=20&&n<=220)){t.value=b[f]||'';return say('Escreva o rpm como um número entre 20 e 220.')}
+  return later(()=>{if(!v)b.r1=b.r2=0;else{const o=f==='r1'?'r2':'r1';b[f]=n;if(!b[o]||(f==='r1'?b.r2<n:b.r1>n))b[o]=n}})}
  if(f==='d'){v=sec(v);const c=$('comp').checked&&w.songs.length&&nx;if(v<5||v>36000){t.value=mm(b.d);return say('Escreva o tempo como 3:30. O mínimo é 0:05.')}
   if(c&&nx.d+b.d-v<5){t.value=mm(b.d);return say(`O bloco seguinte só tem ${mm(nx.d)}, não dá para compensar tudo nele. Mude menos ou desligue a compensação.`)}
   return later(()=>{if(c)nx.d+=b.d-v;b.d=v})}
  later(()=>{b[f]=v})});
 $('list').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const I=w.items,S=w.secs;
  if(a[0]==='g'){const g=+e.target.closest('.sec').dataset.g,sw=(p,q)=>{[S[p],S[q]]=[S[q],S[p]];I.forEach(b=>b.g=b.g===p?q:b.g===q?p:b.g);I.sort((x,y)=>x.g-y.g)};
-  return change(()=>{sel=null;open=-1;if(a==='gup')sw(g,g-1);if(a==='gdown')sw(g,g+1);if(a==='gjoin'){S.splice(g,1);I.forEach(b=>{if(b.g>=Math.max(1,g))b.g--})}if(a==='gadd'){let k=0;while(k<I.length&&I[k].g<=g)k++;I.splice(k,0,{n:'Novo bloco',z:2,d:60,t:'',g})}})}
+  return change(()=>{sel=null;open=-1;if(a==='gup')sw(g,g-1);if(a==='gdown')sw(g,g+1);if(a==='gjoin'){S.splice(g,1);I.forEach(b=>{if(b.g>=Math.max(1,g))b.g--})}if(a==='gadd'){let k=0;while(k<I.length&&I[k].g<=g)k++;I.splice(k,0,{n:'Novo bloco',z:2,d:60,t:'',r1:0,r2:0,g})}})}
  const i=+e.target.closest('.b').dataset.i,b=I[i];
  if(a==='open'){open=open===i?-1:i;render();return $('o'+i)?.focus()}
  if(a==='cut'){const q=ref(i),A=$('ca').value.trim()?sec($('ca').value):q.off,B=$('cb').value.trim()?sec($('cb').value):q.off+b.d,p=A-q.off,z=B-q.off,ok=/^\d+:\d{1,2}$/;
   if([$('ca'),$('cb')].some(x=>x.value.trim()&&!ok.test(x.value.trim())))return say('Escreva os tempos como 1:10.');if(p<0||z>b.d||z-p<5)return say(`O trecho precisa ficar entre ${mm(q.off)} e ${mm(q.off+b.d)} e ter pelo menos 5 segundos.`);if(p&&p<5||b.d-z&&b.d-z<5)return say('Sobraria um pedaço de menos de 5 segundos. Estique o trecho até a ponta do bloco.');
   const n=$('cn').value.trim()||'Trecho',Zz=+$('cz').value;return change(()=>{const P=[];if(p)P.push({...b,d:p});P.push({...b,n,z:Zz,d:z-p,t:''});if(b.d-z)P.push({...b,d:b.d-z});I.splice(i,1,...P);sel=i+(p?1:0);open=b.d-z?sel+1:-1;say(`"${n}" separado, com ${mm(z-p)}.`)})}
+ if(a==='tap')return tapOpen(i);
+ if(a==='sug')return change(()=>{I.splice(i,1,...model(b));sel=i;open=-1;say('Divisão estimada pela duração. Confira ouvindo a música.')});
  if(a==='eq'){const n=+e.target.dataset.n;return change(()=>{let done=0;const P=Array.from({length:n},(_,k)=>{const d=Math.round(b.d*(k+1)/n)-done;done+=d;return{...b,n:`${b.n.slice(0,56)} ${k+1}`,d}});I.splice(i,1,...P);open=-1;sel=i})}
  if(a==='snap'){const s=from(i),end=s+b.d;let c=0,best=null;for(const m of w.songs){c+=m.d;if(c-s>=5&&(best===null||Math.abs(c-end)<Math.abs(best-end)))best=c}
   if(best===null)return say('Este bloco começa depois da última música.');return change(()=>{b.d=Math.max(5,Math.round(best-s));say('O bloco agora termina junto com a música mais próxima.')})}
@@ -185,14 +204,36 @@ $('list').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;c
   if(a==='up'){if(i&&I[i-1].g===b.g)[I[i-1],I[i]]=[b,I[i-1]];else b.g--}if(a==='down'){if(I[i+1]?.g===b.g)[I[i+1],I[i]]=[b,I[i+1]];else b.g++}
   if(a==='dup')I.splice(i+1,0,copy(b));if(a==='del')I.splice(i,1)})});
 $('g').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i==null)return;sel=+i;open=+i;render();document.querySelector('.b.on')?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-$('add').onclick=()=>change(()=>{w.secs.push({n:'Nova parte'});w.items.push({n:'Novo bloco',z:2,d:180,t:'',g:w.secs.length-1});open=-1});
-$('per').onclick=()=>change(()=>{let c=0,done=0;const old=w.items,at=t=>{let x=0;for(const b of old){x+=b.d;if(t<x)return b.g}return old.at(-1)?.g||0};open=-1;sel=null;w.items=w.songs.map((s,i)=>{const g=at(done);c+=s.d;const d=Math.max(5,Math.round(c)-done);done+=d;return{n:s.n.slice(0,60),z:i===0||i===w.songs.length-1?1:2,d,t:'',g}});const used=[...new Set(w.items.map(b=>b.g))];w.secs=used.map(g=>w.secs[g]);w.items.forEach(b=>b.g=used.indexOf(b.g));say('Cada música virou um bloco. Agora escolha as intensidades. Desfazer traz os blocos de antes.')});
+$('add').onclick=()=>change(()=>{w.secs.push({n:'Nova parte'});w.items.push({n:'Novo bloco',z:2,d:180,t:'',r1:0,r2:0,g:w.secs.length-1});open=-1});
+/* One block per song. The first song opens a warm-up part and the last one a cool-down. */
+const build=()=>{let c=0,done=0;const N=w.songs.length,three=N>2;w.secs=(three?['Aquecimento','Parte principal','Volta à calma']:['Aula']).map(n=>({n}));sel=null;open=-1;
+ w.items=w.songs.map((s,i)=>{c+=s.d;const d=Math.max(5,Math.round(c)-done);done+=d;const e=i===0||i===N-1;return{n:s.n.slice(0,60),z:e?1:2,d,t:'',r1:0,r2:0,g:three?(i===0?0:i===N-1?2:1):0}})};
+$('per').onclick=()=>change(()=>{build();say('Cada música virou um bloco. Agora escolha as intensidades e divida o que quiser. Desfazer traz os blocos de antes.')});
 $('fit').onclick=()=>{const l=w.items.at(-1);if(!l)return;const d=Math.round(l.d+music()-total());if(d<5)return say('A playlist acaba antes do último bloco. Encurte ou apague blocos primeiro.');change(()=>l.d=d)};
 $('undo').onclick=()=>{if(hist.length){w=JSON.parse(hist.pop());sel=null;open=-1;render()}};
 $('use').onclick=()=>{const L=$('txt').value.split('\n').map(x=>x.trim()).filter(Boolean),r=[],bad=[];L.forEach(l=>{const m=l.match(/^(.*?)[\s,;-]*(\d+:\d{2})$/);m&&sec(m[2])?r.push({n:m[1]||'Música '+(r.length+1),a:'',d:sec(m[2])}):bad.push(l)});
- if(bad.length||!r.length)return say(bad.length?'Falta a duração no fim desta linha: '+bad[0].slice(0,60):'A lista está vazia.');change(()=>{w.songs=clean({songs:r}).songs;w.pl=null});sp();say(r.length+' músicas na lista.')};
+ if(bad.length||!r.length)return say(bad.length?'Falta a duração no fim desta linha: '+bad[0].slice(0,60):'A lista está vazia.');change(()=>{w.songs=clean({songs:r}).songs;w.pl=null;build()});sp();say(r.length+' músicas na lista, uma por bloco. Desfazer traz os blocos de antes.')};
 $('out').onclick=async()=>{$('code').value=JSON.stringify({...w,cfg});try{await navigator.clipboard.writeText($('code').value);say('Código copiado.')}catch{$('code').select();say('O código está selecionado. Copie pelo menu.')}};
 $('inn').onclick=()=>{try{const x=JSON.parse($('code').value);if(!x?.items?.length)throw 0;change(()=>{w=clean(x);id=null;sel=null;open=-1});if(x.cfg){cfg=cleanCfg(x.cfg);keepCfg();panel();paint();render()}sp();say('Treino aberto.')}catch{say('Esse código não é de um treino. Copie de novo, inteiro.')}};
+
+/* ---------- Splitting help. Spotify gives neither structure nor tempo, so this is a model by duration, or the person's own ear. ---------- */
+const MODEL=[['Introdução',-1,.07],['Verso',0,.22],['Aceleração',1,.29],['Refrão',2,.41],['Verso',0,.54],['Aceleração',1,.61],['Refrão',2,.73],['Ponte',-1,.83],['Refrão final',2,1]],zz=z=>Math.min(5,Math.max(1,z));
+const model=b=>{let c=0;return MODEL.map(([n,k,f])=>{const e=Math.round(b.d*f),d=e-c;c=e;return{...b,n,z:zz(b.z+k),d,t:''}})};
+const whole=i=>{const s=from(i),m=find(w.songs,s+.6);return m&&Math.abs(m.s-s)<1.1&&Math.abs(m.x.d-w.items[i].d)<1.1};
+$('sug').onclick=()=>{const T=w.items.map((b,i)=>i&&i<w.items.length-1&&b.d>=90&&whole(i)),n=T.filter(Boolean).length;if(!n)return say('Não achei músicas inteiras para dividir. A primeira e a última ficam como estão.');change(()=>{w.items=w.items.flatMap((b,i)=>T[i]?model(b):[b]);sel=null;open=-1;say(`${n} ${n>1?'músicas divididas':'música dividida'} por estimativa. Confira ouvindo; Desfazer volta atrás.`)})};
+const KT=[['Verso',0],['Aceleração',1],['Refrão',2],['Recuperação',-1]];let mode='',tp=null;
+function tapOpen(i){const b=w.items[i],s=from(i),q=ref(i);tp={i,b,s,off:q.off,end:s+b.d,marks:[{t:0,n:b.n,z:b.z}],stop:false};mode='tap';on=true;solo=false;$('tn').textContent=q.n;$('tm').textContent=linked()?'':'Sem conexão com o Spotify: dê play na música na mesma hora.';$('tsolo').hidden=true;
+ $('tk').innerHTML=KT.map(([n,k],j)=>{const z=zz(b.z+k);return`<button data-k="${j}" style="background:${cfg.z[z-1].c};color:${inkOn(cfg.z[z-1].c)}">${n}</button>`}).join('');$('tap').hidden=false;document.body.style.overflow='hidden';setp(s,false);draw();cmd(s,true);wake();clearInterval(tick);let c=0;tick=setInterval(()=>{draw();if(++c%12===0)poll()},250);$('tk').firstChild.focus()}
+function tapClose(){const was=play&&sync();on=false;play=false;mode='';clearInterval(tick);lock?.release?.().catch(()=>{});lock=null;$('tap').hidden=true;document.body.style.overflow='';if(was)api('/me/player/pause','PUT').catch(()=>{});$('o'+tp.i)?.focus()}
+function drawTap(){const p=Math.min(tp.end,Math.max(tp.s,pos()));if(play&&pos()>=tp.end&&!tp.stop){tp.stop=true;cmd(tp.end-.05,false);$('tm').textContent='O trecho acabou. Toque em Concluir ou volte 10 s.'}
+ $('tt').textContent=mm(Math.floor(tp.off+p-tp.s));$('tpp').textContent=play?'Pausar':'Continuar';$('tundo').disabled=tp.marks.length<2;
+ $('tb').innerHTML=tp.marks.map((m,j)=>{const e=tp.marks[j+1]?.t??tp.b.d;return`<div style="width:${(e-m.t)/tp.b.d*100}%;background:${cfg.z[m.z-1].c};color:${inkOn(cfg.z[m.z-1].c)}">${esc(m.n)}</div>`}).join('')+`<i style="left:${(p-tp.s)/tp.b.d*100}%"></i>`}
+$('tk').onclick=e=>{const j=e.target.dataset.k;if(j==null)return;const[n,k]=KT[j],z=zz(tp.b.z+k),t=Math.round(Math.min(tp.b.d,Math.max(0,pos()-tp.s-.3)));tp.marks=tp.marks.filter(m=>m.t<=t);const l=tp.marks.at(-1);if(t-l.t<5)Object.assign(l,{n,z});else if(tp.b.d-t>=5)tp.marks.push({t,n,z});try{navigator.vibrate?.(40)}catch{}$('tm').textContent=`${n} a partir de ${mm(tp.off+tp.marks.at(-1).t)}`;drawTap()};
+$('tundo').onclick=()=>{if(tp.marks.length>1)tp.marks.pop();$('tm').textContent='Última marca desfeita.';drawTap()};
+$('tback').onclick=()=>{if(!busy){tp.stop=false;cmd(Math.max(tp.s,pos()-10),true)}};$('tpp').onclick=()=>{if(!busy){tp.stop=false;cmd(pos(),!play)}};$('tsolo').onclick=()=>{solo=true;$('tsolo').hidden=true;cmd(pos(),true)};
+$('tcancel').onclick=tapClose;$('tdone').onclick=()=>{const{i,b,marks:M}=tp;tapClose();change(()=>{w.items.splice(i,1,...M.map((m,j)=>({...b,n:m.n,z:m.z,d:(M[j+1]?.t??b.d)-m.t,t:M.length>1?'':b.t})));open=-1;sel=i;say(M.length>1?`Dividido em ${M.length} trechos.`:'Nenhum trecho novo foi marcado.')})};
+$('wipe').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Apagar mesmo?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Apagar tudo'},4000);return}
+ delete b.dataset.sure;b.textContent='Apagar tudo';id=null;change(()=>{w=clean({name:'Meu treino'});sel=null;open=-1});sp();say('Tudo limpo: blocos, partes e músicas. Os treinos salvos e as cores continuam. Desfazer traz de volta.')};
 
 /* ---------- Saved workouts: private database on claude.ai, this browser elsewhere ---------- */
 function lib(){$('ln').textContent=saves.length?'':'Nada salvo ainda. Aperte Salvar para guardar este treino aqui.';$('ln').hidden=!!saves.length;$('lib').innerHTML=saves.map((d,i)=>`<li><span>${esc(d.w.name)}</span><button data-o="${i}">Abrir</button><button data-x="${i}">Apagar</button></li>`).join('')}
@@ -221,7 +262,7 @@ function sp(){const el=$('sp');
  el.innerHTML=`<p>Conectado ao Spotify.${w.pl?` Playlist: <a href="https://open.spotify.com/playlist/${w.pl.id}" target="_blank" rel="noopener">${esc(w.pl.name)}</a>`:''}</p>${lists.length?`<label>Minhas playlists<select id="mine"><option value="">Escolher…</option>${lists.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`:''}<label>Ou cole o link da playlist<input id="link" placeholder="https://open.spotify.com/playlist/…"></label><div class="row"><button id="pull" class="go">Puxar músicas</button><button id="bye">Desconectar</button></div>`;
  if($('mine'))$('mine').onchange=e=>e.target.value&&pull(e.target.value);$('pull').onclick=()=>{const m=$('link').value.match(/playlist[/:]([A-Za-z0-9]{10,40})/);m?pull(m[1]):say('Cole o link de uma playlist do Spotify.')};$('bye').onclick=()=>{tok=null;lists=[];put('tb-tok',null);sp();render()}}
 async function pull(pid){say('Puxando as músicas…');try{const p=await api(`/playlists/${pid}?fields=name`),S=[];for(let o=0;o<500;o+=100){const q=await api(`/playlists/${pid}/items?limit=100&offset=${o}`);q.items.forEach((x,i)=>{const t=x.item&&typeof x.item==='object'?x.item:x.track&&typeof x.track==='object'?x.track:null;if(t?.duration_ms)S.push({n:t.name,a:(t.artists||[]).map(a=>a.name).join(', '),d:t.duration_ms/1000,k:o+i,uri:t.uri,img:(t.album?.images||[]).at(-1)?.url,url:t.external_urls?.spotify})});if(!q.next)break}
- if(!S.length)return say('Essa playlist não tem músicas que eu consiga ler.');change(()=>{const c=clean({songs:S,pl:{id:pid,name:p?.name}});w.songs=c.songs;w.pl=c.pl});sp();say(`${S.length} músicas de ${w.pl.name}. Use "Um bloco por música" ou ajuste os blocos que já tem.`)}catch(e){say(why(e))}}
+ if(!S.length)return say('Essa playlist não tem músicas que eu consiga ler.');const same=w.pl?.id===pid&&w.items.length;change(()=>{const c=clean({songs:S,pl:{id:pid,name:p?.name}});w.songs=c.songs;w.pl=c.pl;if(!same){build();w.name=(c.pl.name||'Meu treino').slice(0,60);id=null}});sp();say(same?`Playlist atualizada, com ${S.length} músicas. Seus blocos ficaram como estavam.`:`${S.length} músicas de ${w.pl.name}, uma por bloco. Agora divida e ajuste cada uma.`)}catch(e){say(why(e))}}
 async function mine(){try{lists=((await api('/me/playlists?limit=50'))?.items||[]).filter(Boolean);sp()}catch{}}
 async function back(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;const k=get('tb-pkce');put('tb-pkce',null);history.replaceState(null,'',home);if(q.has('error')||!k||q.get('state')!==k.s)return say('A conexão com o Spotify foi cancelada.');
  try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:home,code_verifier:k.v});say('Spotify conectado. Escolha a playlist.')}catch{say('O Spotify não aceitou a conexão. Confira o Client ID e o Redirect URI.')}}
@@ -230,38 +271,39 @@ async function back(){const q=new URLSearchParams(location.search);if(!q.has('co
 let on=false,play=false,base=0,at=0,hold=0,solo=false,tick=0,lock=null,last=-1,busy=false,polling=false;
 const pos=()=>base+(play?(Date.now()-at)/1000:0),setp=(p,pl=play)=>{base=Math.max(0,p);at=Date.now();play=pl},sync=()=>linked()&&!solo;
 const find=(L,p)=>{let s=0;for(let i=0;i<L.length;i++){if(p<s+L[i].d)return{i,s,x:L[i]};s+=L[i].d}return null};
+const note=t=>$(mode==='tap'?'tm':'rm').textContent=t;
 async function cmd(p,go){busy=true;try{if(sync()&&p<music()){const m=find(w.songs,p);
   if(go){let dev='';const D=(await api('/me/player/devices'))?.devices||[],d=D.find(x=>x.is_active)||D.find(x=>!x.is_restricted);if(!d)throw Error('dev');dev='?device_id='+encodeURIComponent(d.id);
    const body=m.x.k!=null?{context_uri:'spotify:playlist:'+w.pl.id,offset:{position:m.x.k},position_ms:Math.round((p-m.s)*1000)}:{uris:[m.x.uri],position_ms:Math.round((p-m.s)*1000)};
    await api('/me/player/shuffle?state=false&'+dev.slice(1),'PUT').catch(()=>{});await api('/me/player/play'+dev,'PUT',body)}
   else await api('/me/player/pause','PUT')}
-  hold=Date.now()+2500;setp(p,go);$('rm').textContent='';$('solo').hidden=true}
- catch(e){if(!go){setp(p,false);$('rm').textContent='O treino pausou, mas não consegui pausar a música.'}else{setp(p,false);$('rm').textContent=e.message==='dev'?'Abra o Spotify no celular ou no computador, dê play em qualquer música e tente de novo aqui.':why(e);$('solo').hidden=false}}
+  hold=Date.now()+2500;setp(p,go);note('');$('solo').hidden=true}
+ catch(e){if(!go){setp(p,false);note('O treino pausou, mas não consegui pausar a música.')}else{setp(p,false);note(e.message==='dev'?'Abra o Spotify no celular ou no computador, dê play em qualquer música e tente de novo aqui.':why(e));$(mode==='tap'?'tsolo':'solo').hidden=false}}
  busy=false;draw()}
 async function poll(){if(!on||!sync()||busy||polling||Date.now()<hold||pos()>=music()-2)return;polling=true;
  try{const t0=Date.now(),s=await api('/me/player');if(!on||busy||Date.now()<hold||!sync())return;
-  if(!s?.item)$('rm').textContent='O Spotify não está tocando em nenhum aparelho. O cronômetro continua.';
+  if(!s?.item)note('O Spotify não está tocando em nenhum aparelho. O cronômetro continua.');
   else{const ids=[s.item.uri,s.item.linked_from?.uri];let c=0,best=null;w.songs.forEach(m=>{if(ids.includes(m.uri)||m.n===s.item.name&&Math.abs(m.d-s.item.duration_ms/1000)<2){if(best===null||Math.abs(c-pos())<Math.abs(best-pos()))best=c}c+=m.d});
-   if(best===null)$('rm').textContent='Está tocando uma música fora da playlist. O cronômetro continua sozinho.';
-   else{const p=best+s.progress_ms/1000;$('rm').textContent='';if(!s.is_playing){if(s.progress_ms===0&&pos()>5)setp(pos(),false);else setp(p,false)}else setp(p+(Date.now()-t0)/2000,true)}}draw()}
- catch(e){if(e.message!=='429')$('rm').textContent=why(e)+' O cronômetro continua.'}finally{polling=false}}
-function draw(){if(!on)return;const p=pos(),T=total(),f=find(w.items,p),R=$('run');$('pp').textContent=play?'Pausar':'Continuar';
- if(!f){if(play)setp(T,false);R.style.background='var(--z1)';R.style.color=inkOn(cfg.z[0].c);$('rp').textContent='';$('rz').textContent='';$('rn').textContent=cfg.end;$('rc').textContent=mm(T);$('rt').textContent=cfg.bye;const kf=kcal();$('rk').textContent=kf?`Cerca de ${kf.k} kcal`:'';$('nx').textContent='';$('nx').style.background='none';$('re').textContent='';$('rl').textContent='';$('pp').disabled=$('next').disabled=true;$('rs').innerHTML='';graph($('rg'),92,1,T);return}
+   if(best===null)note('Está tocando uma música fora da playlist. O cronômetro continua sozinho.');
+   else{const p=best+s.progress_ms/1000;note('');if(!s.is_playing){if(s.progress_ms===0&&pos()>5)setp(pos(),false);else setp(p,false)}else setp(p+(Date.now()-t0)/2000,true)}}draw()}
+ catch(e){if(e.message!=='429')note(why(e)+' O cronômetro continua.')}finally{polling=false}}
+function draw(){if(!on)return;if(mode==='tap')return drawTap();const p=pos(),T=total(),f=find(w.items,p),R=$('run');$('pp').textContent=play?'Pausar':'Continuar';
+ if(!f){if(play)setp(T,false);R.style.background='var(--z1)';R.style.color=inkOn(cfg.z[0].c);$('rp').textContent='';$('rz').textContent='';$('rn').textContent=cfg.end;$('rc').textContent=mm(T);$('rt').textContent=cfg.bye;$('rr').textContent='';const kf=kcal();$('rk').textContent=kf?`Cerca de ${kf.k} kcal`:'';$('nx').textContent='';$('nx').style.background='none';$('re').textContent='';$('rl').textContent='';$('pp').disabled=$('next').disabled=true;$('rs').innerHTML='';graph($('rg'),84,1,T);return}
  $('pp').disabled=$('next').disabled=false;const b=f.x,left=Math.ceil(f.s+b.d-p),n=w.items[f.i+1];R.style.background=`var(--z${b.z})`;R.style.color=inkOn(cfg.z[b.z-1].c);const kn=kcal(p);$('rk').textContent=kn?`Cerca de ${kn.k} kcal`:'';$('rp').textContent=w.secs[b.g].n;
  if(last!==f.i){if(last>=0&&play)try{navigator.vibrate?.(200)}catch{}last=f.i}
- $('rz').textContent=`${cfg.z[b.z-1].n}, ${cfg.z[b.z-1].e}, ${hrz(b.z)}`;$('rn').textContent=b.n;$('rc').textContent=mm(left);$('rt').textContent=b.t;
- const x=$('nx');x.textContent=n?(left<=10?`Prepare em ${left}: `:'Depois: ')+`${n.g!==b.g?w.secs[n.g].n+', ':''}${n.n}, ${cfg.z[n.z-1].n}, ${mm(n.d)}`:'Último bloco';x.style.background=n?`var(--z${n.z})`:'none';x.style.color=n?inkOn(cfg.z[n.z-1].c):'inherit';x.style.border=n?'2px solid currentColor':'0';
+ $('rz').textContent=`${cfg.z[b.z-1].n}, ${cfg.z[b.z-1].e}, ${hrz(b.z)}`;$('rn').textContent=b.n;$('rc').textContent=mm(left);$('rt').textContent=b.t;$('rr').textContent=rtx(b);
+ const x=$('nx');x.textContent=n?(left<=10?`Prepare em ${left}: `:'Depois: ')+`${n.g!==b.g?w.secs[n.g].n+', ':''}${n.n}, ${cfg.z[n.z-1].n}, ${n.r1?rtx(n)+', ':''}${mm(n.d)}`:'Último bloco';x.style.background=n?`var(--z${n.z})`:'none';x.style.color=n?inkOn(cfg.z[n.z-1].c):'inherit';x.style.border=n?'2px solid currentColor':'0';
  $('re').textContent='Feito '+mm(p);$('rl').textContent='Falta '+mm(T-p);
  const m=find(w.songs,p),key=m?m.i+m.x.n:'';if($('rs').dataset.k!==key){$('rs').dataset.k=key;$('rs').innerHTML=m?`${m.x.img?`<img src="${esc(m.x.img)}" alt="">`:''}<span><b>${m.x.url?`<a href="${esc(m.x.url)}" target="_blank" rel="noopener">${esc(m.x.n)}</a>`:esc(m.x.n)}</b>${m.x.a?`<br>${esc(m.x.a)}`:''}</span>`:''}
- graph($('rg'),92,1,p)}
+ graph($('rg'),84,1,p)}
 const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
-$('start').onclick=()=>{on=true;solo=false;last=-1;$('rs').dataset.k='-';$('rm').textContent='';$('solo').hidden=true;$('run').hidden=false;document.body.style.overflow='hidden';setp(0,false);draw();cmd(0,true);wake();$('pp').focus();clearInterval(tick);let c=0;tick=setInterval(()=>{draw();if(++c%20===0)poll()},250)};
+$('start').onclick=()=>{on=true;solo=false;last=-1;$('rs').dataset.k='-';note('');$('solo').hidden=true;$('run').hidden=false;document.body.style.overflow='hidden';setp(0,false);draw();cmd(0,true);wake();$('pp').focus();clearInterval(tick);let c=0;tick=setInterval(()=>{draw();if(++c%20===0)poll()},250)};
 $('exit').onclick=()=>{const was=play&&sync();on=false;play=false;clearInterval(tick);lock?.release?.().catch(()=>{});lock=null;$('run').hidden=true;document.body.style.overflow='';if(was)api('/me/player/pause','PUT').catch(()=>{});$('start').focus()};
 $('pp').onclick=()=>busy||cmd(pos(),!play);
 $('next').onclick=()=>{const f=find(w.items,pos());if(f&&!busy)cmd(f.s+f.x.d,play)};
 $('prev').onclick=()=>{if(busy)return;const p=Math.min(pos(),total()-.01),f=find(w.items,p);if(f)cmd(p-f.s>4||!f.i?f.s:f.s-w.items[f.i-1].d,play)};
 $('solo').onclick=()=>{solo=true;cmd(pos(),true)};
-addEventListener('keydown',e=>{if(!on)return;if(e.key==='Escape')$('exit').click();if(e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('pp').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+addEventListener('keydown',e=>{if(!on)return;if(mode==='tap'){if(e.key==='Escape')tapClose();return}if(e.key==='Escape')$('exit').click();if(e.target.tagName==='BUTTON'&&e.key===' ')return;if(e.key===' '){e.preventDefault();$('pp').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){wake();draw();poll()}});
 
 const ro=new ResizeObserver(()=>{graph($('g'),320);draw()});ro.observe($('g'));
